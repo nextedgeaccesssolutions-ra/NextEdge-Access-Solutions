@@ -2,6 +2,17 @@ export type AiwAuthority = "observe" | "draft" | "recommend" | "execute_approved
 export type AiwAgentPermission = { id: string; enabled: boolean; authority: AiwAuthority };
 export type AiwWorkforceConfig = { agents?: AiwAgentPermission[]; updatedAt?: string | null } | null;
 
+const VALID_AUTHORITIES: ReadonlySet<string> = new Set([
+  "observe",
+  "draft",
+  "recommend",
+  "execute_approved",
+]);
+
+function isAiwAuthority(value: unknown): value is AiwAuthority {
+  return typeof value === "string" && VALID_AUTHORITIES.has(value);
+}
+
 const SPECIALIST_TO_WORKFORCE_ID: Readonly<Record<string, string>> = {
   JARVIS: "orchestrator",
   SALES: "lead-qualifier",
@@ -77,6 +88,14 @@ export function resolveAiwSpecialistPermission(
   if (!permission || !permission.enabled) {
     return { allowed: false, workforceAgentId, reason: "This specialist is disabled in the saved NEAS authority matrix." };
   }
+  if (!isAiwAuthority(permission.authority)) {
+    return {
+      allowed: false,
+      workforceAgentId,
+      reason: "This specialist has an invalid authority level in the saved NEAS authority matrix.",
+    };
+  }
+
   if (permission.authority === "observe") {
     return { allowed: false, workforceAgentId, reason: "This specialist is configured for observe-only access and cannot create work orders." };
   }
