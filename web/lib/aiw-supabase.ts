@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 /** Shared server-side Supabase REST client for the AI Workforce control plane.
  *
  *  Extracted from app/api/admin/ai-workforce/control-plane/route.ts so the
@@ -45,7 +47,9 @@ export async function aiwAudit(
   resourceId: string | null,
   outcome: "success" | "denied" | "failure" | "pending",
   details: AiwRow = {},
+  requestId?: string,
 ) {
+  const auditRequestId = requestId?.trim() || randomUUID();
   await aiwSupabase("aiw_audit_events", {
     method: "POST",
     headers: { Prefer: "return=minimal" },
@@ -56,6 +60,7 @@ export async function aiwAudit(
       resource_type: resourceType,
       resource_id: resourceId,
       outcome,
+      request_id: auditRequestId,
       details,
     }),
   });
