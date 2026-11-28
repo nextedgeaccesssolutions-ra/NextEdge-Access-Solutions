@@ -67,7 +67,9 @@ export async function aiwAudit(
 export function aiwNextRunAt(cadence: string, from: Date = new Date()): string {
   const next = new Date(from.getTime());
   const key = String(cadence || "").toLowerCase();
-  if (key.includes("15") && key.includes("min")) next.setMinutes(next.getMinutes() + 15);
+  if (key === "every_5m") next.setMinutes(next.getMinutes() + 5);
+  else if (key === "every_15m") next.setMinutes(next.getMinutes() + 15);
+  else if (key.includes("15") && key.includes("min")) next.setMinutes(next.getMinutes() + 15);
   else if (key.includes("30") && key.includes("min")) next.setMinutes(next.getMinutes() + 30);
   else if (key.includes("hour")) next.setHours(next.getHours() + 1);
   else if (key.includes("week")) next.setDate(next.getDate() + 7);
