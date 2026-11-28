@@ -59,6 +59,9 @@ jobs:
       - name: Test AI Workforce Gateway readiness reporting
         run: npm run test:aiw-readiness
         working-directory: web
+      - name: Test AI Workforce schedule cadence
+        run: npm run test:aiw-scheduler-cadence
+        working-directory: web
 
       - name: Test AI Workforce specialist skill registry
         run: npm run test:aiw-skills

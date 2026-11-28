@@ -16,6 +16,7 @@
     "test:ai-gateway": "node --experimental-strip-types --test scripts/test-ai-gateway.mjs",
     "test:aiw-contact-policy": "node --experimental-strip-types --test scripts/test-aiw-contact-policy.mjs",
     "test:aiw-readiness": "node --experimental-strip-types --test scripts/test-aiw-readiness.mjs",
+    "test:aiw-scheduler-cadence": "node --experimental-strip-types --test scripts/test-aiw-scheduler-cadence.mjs",
     "test:voice-tts-errors": "node --experimental-strip-types --test scripts/test-voice-tts-errors.mjs",
     "test:aiw-gmail-errors": "node --experimental-strip-types --test scripts/test-aiw-gmail-errors.mjs",
     "test:seo-contract": "node scripts/test-seo-contract.mjs",
