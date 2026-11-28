@@ -59,6 +59,19 @@ test("all 23 specialists fail closed when disabled or observe-only", () => {
   }
 });
 
+test("all 23 specialists fail closed when saved authority contains an unknown enum value", () => {
+  for (const specialist of SPECIALIST_IDS) {
+    const baseline = resolveAiwSpecialistPermission(specialist, null);
+    assert.ok(baseline.workforceAgentId, `${specialist} must map to an authority ID`);
+
+    const invalidAuthority = resolveAiwSpecialistPermission(specialist, {
+      updatedAt: "2026-11-29T00:00:00.000Z",
+      agents: [{ id: baseline.workforceAgentId, enabled: true, authority: "unrecognized_authority" }],
+    });
+    assert.equal(invalidAuthority.allowed, false, `${specialist} must fail closed for an unknown authority level`);
+  }
+});
+
 test("unknown specialists do not silently inherit the executive skill", () => {
   assert.throws(
     () => getAiwSkill("NOT_A_SPECIALIST"),
