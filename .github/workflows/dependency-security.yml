@@ -58,10 +58,14 @@ jobs:
           path: pnpm-audit.json
           if-no-files-found: warn
       - name: Enforce high and critical advisory gate
-        if: steps.audit.outcome == 'failure'
+        if: always()
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
         run: |
-          echo "Full dependency audit found high or critical advisories. Download the neas-pnpm-audit-report artifact to inspect the report."
-          exit 1
+          if [ "$AUDIT_OUTCOME" != "success" ]; then
+            echo "Full dependency audit did not succeed. Download the neas-pnpm-audit-report artifact to inspect the report."
+            exit 1
+          fi
       - name: Type check
         run: pnpm check
       - name: Unit tests
@@ -101,10 +105,14 @@ jobs:
           path: web/npm-audit.json
           if-no-files-found: warn
       - name: Enforce high and critical advisory gate
-        if: steps.audit.outcome == 'failure'
+        if: always()
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
         run: |
-          echo "web/ dependency audit found high or critical advisories. Download the neas-npm-audit-report artifact to inspect the report."
-          exit 1
+          if [ "$AUDIT_OUTCOME" != "success" ]; then
+            echo "web/ dependency audit did not succeed. Download the neas-npm-audit-report artifact to inspect the report."
+            exit 1
+          fi
       # Deliberately build:app, not build. web/package.json "build" is next build,
       # but "migrate" must never run in CI against a real database.
       - name: Build Next.js application
