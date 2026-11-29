@@ -40,7 +40,7 @@ test("both dependency audit enforcement gates always run and fail closed", () =>
   assert.equal(gates.length, 2, "root and web dependency audits must each have an enforcement gate");
   for (const gate of gates) {
     assert.match(gate, /\n        if: always\(\)/, "the enforcement gate must never be skipped");
-    assert.match(gate, /AUDIT_OUTCOME: \\$\{\{ steps\.audit\.outcome \}\}/, "the gate must inspect the audit outcome");
+    assert.match(gate, /AUDIT_OUTCOME: \$\{\{ steps\.audit\.outcome \}\}/, "the gate must inspect the audit outcome");
     assert.match(gate, /if \[ "\$AUDIT_OUTCOME" != "success" \]; then/, "a failed or skipped audit must fail the gate");
     assert.match(gate, /exit 1/, "a non-success audit outcome must fail the job");
   }
