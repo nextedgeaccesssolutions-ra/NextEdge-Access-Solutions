@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const config = readFileSync(new URL("../.github/dependabot.yml", import.meta.url), "utf8");
+const securityWorkflow = readFileSync(new URL("../.github/workflows/dependency-security.yml", import.meta.url), "utf8");
 const blocks = config.split(/(?=^  - package-ecosystem:)/m).filter((block) => block.startsWith("  - package-ecosystem:"));
 const entries = blocks.map((block) => {
   const ecosystem = block.match(/^  - package-ecosystem: "([^"]+)"/m)?.[1];
@@ -28,5 +29,19 @@ test("Dependabot keeps the approved weekly cadence, grouping and PR cap", () => 
     assert.ok(entry.block.includes("groups:") && entry.block.includes('patterns: ["*"]'), `${label} must keep grouped dependency updates`);
     assert.match(entry.block, /^    open-pull-requests-limit: 5$/m, `${label} must retain the five-PR cap`);
     assert.ok(entry.block.includes('labels: ["dependencies", "automation"]'), `${label} must keep dependency automation labels`);
+  }
+});
+
+test("both dependency audit enforcement gates always run and fail closed", () => {
+  const gates = securityWorkflow
+    .split("      - name: Enforce high and critical advisory gate")
+    .slice(1)
+    .map((block) => block.split("\n      - name:")[0]);
+  assert.equal(gates.length, 2, "root and web dependency audits must each have an enforcement gate");
+  for (const gate of gates) {
+    assert.match(gate, /\n        if: always\(\)/, "the enforcement gate must never be skipped");
+    assert.match(gate, /AUDIT_OUTCOME: \\$\{\{ steps\.audit\.outcome \}\}/, "the gate must inspect the audit outcome");
+    assert.match(gate, /if \[ "\$AUDIT_OUTCOME" != "success" \]; then/, "a failed or skipped audit must fail the gate");
+    assert.match(gate, /exit 1/, "a non-success audit outcome must fail the job");
   }
 });
