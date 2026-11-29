@@ -10,6 +10,61 @@ const SPECIALIST_IDS = [
   "CODE", "FINANCE", "CUSTOMER", "PROJECTS", "AUDIT",
 ];
 
+// Pin the intended primary skill. Several specialists appear in more than one
+// skill definition, and the registry currently resolves those assignments by
+// last definition wins. These expectations make that behavior explicit.
+const EXPECTED_SKILL_BY_SPECIALIST = {
+  JARVIS: "executive-orchestration",
+  SALES: "proposal-bid-commercial",
+  MARKETING: "marketing-seo-demand",
+  CONTENT: "marketing-seo-demand",
+  SKILLS: "agent-quality-integrity",
+  PERFORMANCE: "agent-quality-integrity",
+  AUTHORITY: "agent-quality-integrity",
+  APPROACH: "marketing-seo-demand",
+  HUMAN: "client-relationship-service",
+  EMPATHY: "client-relationship-service",
+  PRO: "client-relationship-service",
+  ENGINEERING: "cost-estimation-cash-discipline",
+  QUALIFY: "proposal-bid-commercial",
+  QUALITY: "rope-access-technical-hseq",
+  INTEGRITY: "agent-quality-integrity",
+  ADVANCED: "renewable-wind-project-intelligence",
+  MODELS: "ai-gateway-reliability",
+  BRANCHES: "renewable-wind-project-intelligence",
+  CODE: "ai-gateway-reliability",
+  FINANCE: "cost-estimation-cash-discipline",
+  CUSTOMER: "client-relationship-service",
+  PROJECTS: "cost-estimation-cash-discipline",
+  AUDIT: "agent-quality-integrity",
+};
+
+const EXPECTED_WORKFORCE_ID_BY_SPECIALIST = {
+  JARVIS: "orchestrator",
+  SALES: "lead-qualifier",
+  MARKETING: "marketing-strategy",
+  CONTENT: "content",
+  SKILLS: "knowledge",
+  PERFORMANCE: "agent-quality",
+  AUTHORITY: "integrity",
+  APPROACH: "outreach",
+  HUMAN: "human-interaction",
+  EMPATHY: "human-interaction",
+  PRO: "outreach",
+  ENGINEERING: "rope-access",
+  QUALIFY: "contracts",
+  QUALITY: "hseq",
+  INTEGRITY: "integrity",
+  ADVANCED: "model-router",
+  MODELS: "model-router",
+  BRANCHES: "orchestrator",
+  CODE: "code-engineer",
+  FINANCE: "finance",
+  CUSTOMER: "relationship",
+  PROJECTS: "offshore-power",
+  AUDIT: "agent-quality",
+};
+
 test("skill registry exposes a substantial, unique skill library", () => {
   const skills = listAiwSkills();
   assert.ok(skills.length >= 10);
@@ -26,10 +81,12 @@ test("all 23 specialists resolve through explicit skills and authority mappings"
   assert.equal(SPECIALIST_IDS.length, 23);
   for (const agent of SPECIALIST_IDS) {
     const skill = getAiwSkill(agent);
+    assert.equal(skill.id, EXPECTED_SKILL_BY_SPECIALIST[agent], `${agent} must retain its documented primary skill`);
     assert.ok(skill.agentIds.includes(agent), `${agent} must have an explicit skill assignment`);
     assert.ok(skill.instructions.trim().length > 200, agent);
 
     const defaultDecision = resolveAiwSpecialistPermission(agent, null);
+    assert.equal(defaultDecision.workforceAgentId, EXPECTED_WORKFORCE_ID_BY_SPECIALIST[agent], `${agent} must retain its explicit authority ID mapping`);
     assert.ok(defaultDecision.workforceAgentId, `${agent} must map to a server-side authority ID`);
 
     const missingSavedAuthority = resolveAiwSpecialistPermission(agent, {
