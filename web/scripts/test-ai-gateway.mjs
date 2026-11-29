@@ -543,3 +543,63 @@ test("a registry holding only unimplemented providers leaves env in charge", asy
     clearRegistryRouteCache();
   }
 });
+
+test("reads a bounded timeout from the enabled model-route registry", async () => {
+  clearRegistryRouteCache();
+  const previousKey = process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_SECRET_KEY = "test-supabase-key";
+  try {
+    const selection = await selectRegistryRoute(Date.now(), async () => new Response(JSON.stringify([
+      { route_name: "neas-vercel-ai-gateway", provider: "vercel-ai-gateway", model: "openai/gpt-4o-mini", priority: 1, timeout_ms: 30000 },
+    ]), { status: 200 }));
+    assert.deepEqual(selection, {
+      provider: "vercel",
+      model: "openai/gpt-4o-mini",
+      routeName: "neas-vercel-ai-gateway",
+      timeoutMs: 30000,
+    });
+  } finally {
+    if (previousKey === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = previousKey;
+    clearRegistryRouteCache();
+  }
+});
+
+test("enforces the registry timeout as an upper bound for Gateway requests", async () => {
+  clearRegistryRouteCache();
+  const previousKey = process.env.SUPABASE_SECRET_KEY;
+  const previousProvider = process.env.NEAS_AI_PROVIDER;
+  const originalTimeout = AbortSignal.timeout;
+  let requestedTimeout;
+  process.env.SUPABASE_SECRET_KEY = "test-supabase-key";
+  process.env.NEAS_AI_PROVIDER = "openrouter";
+  AbortSignal.timeout = (milliseconds) => {
+    requestedTimeout = milliseconds;
+    return new AbortController().signal;
+  };
+  try {
+    const result = await generateAIGatewayText({ system: "NEAS", user: "Bounded route timeout" }, {
+      token: "oidc",
+      timeoutMs: 60000,
+      fetchImpl: async (url, init) => {
+        if (String(url).includes("/rest/v1/aiw_model_routes")) {
+          return new Response(JSON.stringify([
+            { route_name: "neas-vercel-ai-gateway", provider: "vercel-ai-gateway", model: "openai/gpt-4o-mini", priority: 1, timeout_ms: 30000 },
+          ]), { status: 200 });
+        }
+        assert.equal(init.signal instanceof AbortSignal, true);
+        return new Response(JSON.stringify({ choices: [{ message: { content: "Bounded response" } }] }), { status: 200 });
+      },
+    });
+    assert.deepEqual(result, { text: "Bounded response", model: "openai/gpt-4o-mini" });
+    assert.equal(requestedTimeout, 30000);
+  } finally {
+    AbortSignal.timeout = originalTimeout;
+    if (previousKey === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = previousKey;
+    if (previousProvider === undefined) delete process.env.NEAS_AI_PROVIDER;
+    else process.env.NEAS_AI_PROVIDER = previousProvider;
+    clearRegistryRouteCache();
+  }
+});
+
