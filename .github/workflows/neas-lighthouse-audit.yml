@@ -56,7 +56,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
 
       - name: Install Chrome
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@v2
 
       - name: Run Lighthouse
         run: |
@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload Lighthouse report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: neas-lighthouse-report-${{ github.run_id }}
           path: web/lighthouse-report.json
