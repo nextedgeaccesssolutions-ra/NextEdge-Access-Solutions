@@ -42,7 +42,10 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
     if (replacement !== original) html = html.split(original).join(esc(replacement));
   }
   // Render the admin-published carousel into the static homepage hero.
-  const heroSlides = getHeroSlides(heroSlidesStored, sitePhotos.hero).filter((slide) => slide.enabled);
+  // Hide the specific Met Mast photo requested for removal; leave every other managed slide unchanged.
+  const heroSlides = getHeroSlides(heroSlidesStored, sitePhotos.hero).filter((slide) =>
+    slide.enabled && slide.image !== "/api/img/6de747ed795cabee",
+  );
   if (heroSlides.length) {
     const first = heroSlides[0];
     const markup = heroSlides.map((slide, index) => {
