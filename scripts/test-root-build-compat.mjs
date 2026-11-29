@@ -10,6 +10,7 @@ test("root TypeScript config keeps path aliases without the removed baseUrl opti
   assert.deepEqual(tsconfig.compilerOptions.paths, {
     "@/*": ["./client/src/*"],
     "@shared/*": ["./shared/*"],
+    "server/*": ["./server/*"],
   });
 });
 
