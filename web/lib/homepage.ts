@@ -49,7 +49,9 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
       const image = index === 0 ? `style="background-image:url(&quot;${esc(slide.image)}&quot;)"` : `data-bg="${esc(slide.image)}"`;
       return `<div class="hero-slide" data-label="${esc(slide.label)}" data-title="${esc(slide.title)}" data-description="${esc(slide.description)}" data-cta-label="${esc(slide.ctaLabel)}" data-cta-url="${esc(slide.ctaUrl)}" ${image}></div>`;
     }).join("");
-    html = html.replace(/<div class="hero-slides">[\s\S]*?<\/div>/, `<div class="hero-slides">${markup}</div>`);
+    // Replace the complete hero background wrapper so legacy fallback slides do not remain in the carousel.
+    // The old inner-wrapper regex stopped at the first slide and left stale photos (including Met Mast Towers) behind.
+    html = html.replace(/<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="neas-fog">)/, `<div class="hero-bg"><div class="hero-slides">${markup}</div></div>`);
     html = html.replace(/<div class="hero-eyebrow">[\s\S]*?<\/div>/, `<div class="hero-eyebrow">${esc(first.label)}</div>`);
     html = html.replace(/<h1 class="hero-title">[\s\S]*?<\/h1>/, `<h1 class="hero-title">${esc(first.title)}</h1>`);
     html = html.replace(/<p class="hero-sub">[\s\S]*?<\/p>/, `<p class="hero-sub">${esc(first.description)}</p>`);
