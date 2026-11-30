@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 export type AdminSection =
-  "orders" | "products" | "customers" | "sheet" | "shopee" | "website" | "analytics" | "hero" | "solar";
+  "orders" | "products" | "customers" | "sheet" | "shopee" | "marketplace" | "website" | "analytics" | "hero" | "solar";
 type Item = {
   id: AdminSection;
   label: string;
@@ -32,6 +32,7 @@ export default function AdminShell({
           "customers",
           "sheet",
           "shopee",
+          "marketplace",
           "website",
           "analytics",
           "hero",
@@ -82,6 +83,12 @@ export default function AdminShell({
           label: "Shopee shop",
           icon: "🛍️",
           hint: "Connect Shopee · sync prices",
+        },
+        {
+          id: "marketplace",
+          label: "Facebook Marketplace",
+          icon: "🛒",
+          hint: "Meta catalog feed · approval · listing status",
         },
       ],
     },
