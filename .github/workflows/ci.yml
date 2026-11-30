@@ -71,6 +71,10 @@ jobs:
         run: node --test scripts/test-homepage-reduced-motion.mjs
         working-directory: web
 
+      - name: Test marketplace HTTPS image validation
+        run: node --experimental-strip-types --test scripts/test-marketplace-image-url.mjs
+        working-directory: web
+
       - name: Test AI Workforce audit request IDs
         run: node --test scripts/test-aiw-audit-request-id.mjs
         working-directory: web

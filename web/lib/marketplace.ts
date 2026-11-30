@@ -1,4 +1,5 @@
 import { sql, listProducts } from "@/lib/db";
+import { isHttpsImageReference } from "@/lib/marketplace-image";
 
 export type MarketplaceStatus = {
   product_id: string;
@@ -68,7 +69,7 @@ export async function getApprovedMetaFeed() {
   return rows.filter((p) =>
     p.active && p.approved && p.stock_quantity !== null && p.stock_quantity > 0 &&
     p.approved_price !== null && Math.abs(p.approved_price - p.price) < 0.005 &&
-    Boolean(p.image && (/^https?:\/\//i.test(p.image) || (p.image.startsWith("/") && !p.image.startsWith("//"))))
+    isHttpsImageReference(p.image)
   ).map((p) => ({
     id: p.id,
     title: p.name,
@@ -77,7 +78,7 @@ export async function getApprovedMetaFeed() {
     condition: "new",
     price: p.approved_price!.toFixed(2) + " PHP",
     link: base + "/store/p/" + encodeURIComponent(p.id),
-    image_link: /^https?:\/\//i.test(p.image) ? p.image : base + p.image,
+    image_link: p.image.startsWith("/") ? base + p.image : p.image,
     brand: "NEAS",
     inventory: p.stock_quantity,
   }));

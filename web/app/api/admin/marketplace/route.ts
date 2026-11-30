@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/admin";
 import { bad, ok } from "@/lib/http";
 import { listProducts, sql } from "@/lib/db";
 import { ensureMarketplaceSchema, getMarketplaceRows } from "@/lib/marketplace";
+import { isHttpsImageReference } from "@/lib/marketplace-image";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export async function PATCH(req: Request) {
       if (!current || !current.active) return bad("Only active website products can be approved.");
       const [state] = await sql`select stock_quantity from neas_marketplace_products where product_id = ${id}`;
       if (state?.stock_quantity == null || Number(state.stock_quantity) <= 0) return bad("Enter verified physical stock above zero before approval.");
-      if (!current.image || !(/^https?:\/\//i.test(current.image) || (current.image.startsWith("/") && !current.image.startsWith("//")))) return bad("A valid public product image URL is required before approval.");
+      if (!isHttpsImageReference(current.image)) return bad("A valid public HTTPS product image URL is required before approval.");
       await sql`insert into neas_marketplace_products (product_id, approved_price, approved_at, approved, meta_status, updated_at)
         values (${id}, ${current.price}, now(), true, 'feed_ready', now())
         on conflict (product_id) do update set approved_price = excluded.approved_price, approved_at = now(), approved = true, meta_status = 'feed_ready', updated_at = now()`;
