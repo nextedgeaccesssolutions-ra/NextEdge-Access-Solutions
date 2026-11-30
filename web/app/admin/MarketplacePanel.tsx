@@ -45,21 +45,21 @@ export default function MarketplacePanel() {
   return <section style={{ display: "grid", gap: 16 }}>
     <div style={{ padding: 16, border: "1px solid #d7dce0", borderRadius: 12 }}>
       <h2 style={{ marginTop: 0 }}>NEAS Marketplace Synchronization</h2>
-      <p className="muted">Website prices remain the source of truth. Record verified physical stock, then explicitly approve each product. Approval snapshots the current website price; if the website price changes, the item automatically drops out of the Meta feed until re-approved.</p>
-      <p><b>Meta Business catalog:</b> secure CSV feed · <b>Personal Marketplace:</b> manual listing status and URL tracking. This panel does not publish listings or change website prices.</p><p><a href="https://web.facebook.com/marketplace/status" target="_blank" rel="noreferrer">Open your Facebook Marketplace listing status ↗</a></p>
+      <p className="muted">The NEAS website is the master product database. After one-time product approval and verified positive stock, the Meta feed uses the current website price and current product attributes automatically; subsequent price or product-detail changes do not require separate approval. Stock is never inferred: it must come from a verified inventory source.</p>
+      <p><b>Meta Business catalog:</b> automatic feed synchronization for eligible approved products · <b>Personal Facebook Marketplace:</b> manual listing workflow unless Meta grants NEAS an eligible Marketplace Partner API integration. This panel does not change website prices or supplier financial records.</p><p><a href="https://web.facebook.com/marketplace/status" target="_blank" rel="noreferrer">Open your Facebook Marketplace listing status ↗</a></p>
       {message && <p role="status" style={{ color: "#9a5b00" }}>{message}</p>}
     </div>
     {rows.map(p => <article key={p.id} style={{ border: "1px solid #d7dce0", borderRadius: 12, padding: 14, display: "grid", gap: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div><b>{p.name}</b><div className="muted">{p.category} · {p.code || p.id} · Website price: {peso(p.price)}</div></div>
-        <div><b>{!p.approved ? "Not approved" : p.approved_price != null && Math.abs(p.approved_price - p.price) < 0.005 ? "Approved snapshot · current" : "Price changed · reapproval required"}</b><div className="muted">{p.approved_price == null ? "—" : peso(p.approved_price)}</div></div>
+        <div><b>{!p.approved ? "Not approved" : "Approved · automatic live sync"}</b><div className="muted">Initial approval snapshot: {p.approved_price == null ? "—" : peso(p.approved_price)}</div></div>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap" }}>
         <label style={{ display: "grid", gap: 4 }}>Verified physical stock
           <input className="input" type="number" min="0" step="1" style={{ width: 140 }} value={stock[p.id] ?? ""} onChange={e => setStock(v => ({ ...v, [p.id]: e.target.value }))} />
         </label>
-        <button className="btn" disabled={busy === p.id} onClick={() => update(p.id, { action: "stock", stockQuantity: stock[p.id] === "" ? null : Number(stock[p.id]) }, "Stock quantity saved.")}>Save stock</button>
-        <button className="btn" disabled={busy === p.id || !p.active} onClick={() => update(p.id, { action: "approve" }, "Product approved for Meta feed eligibility.")}>Approve current website price</button>
+        <button className="btn" disabled={busy === p.id} onClick={() => update(p.id, { action: "stock", stockQuantity: stock[p.id] === "" ? null : Number(stock[p.id]) }, "Stock quantity saved. Confirm it against the trusted inventory source before relying on feed availability.")}>Save verified stock</button>
+        <button className="btn" disabled={busy === p.id || !p.active} onClick={() => update(p.id, { action: "approve" }, "Product approved for automatic Meta feed synchronization.")}>Approve product for automatic sync</button>
         <button className="btn" disabled={busy === p.id || !p.approved} onClick={() => update(p.id, { action: "revoke" }, "Approval revoked.")}>Revoke</button>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}>
@@ -74,7 +74,7 @@ export default function MarketplacePanel() {
         </label>
         <button className="btn" disabled={busy === p.id} onClick={() => update(p.id, { action: "status", metaStatus: meta[p.id] ?? p.meta_status, personalStatus: personal[p.id] ?? p.personal_status, personalUrl: urls[p.id] ?? "" }, "Listing status saved.")}>Save listing status</button>
       </div>
-      <small className="muted">Feed eligibility requires active product, approved current price, positive verified stock and a public HTTPS product image.</small>
+      <small className="muted">Feed eligibility requires an active product, one-time product approval, positive verified stock, a positive live website price and a public HTTPS product image. Products that fail any check are excluded.</small>
     </article>)}
   </section>;
 }
