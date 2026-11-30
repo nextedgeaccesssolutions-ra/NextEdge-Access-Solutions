@@ -17,6 +17,8 @@ import {
   DEFAULT_SEO,
   DEFAULT_SOCIAL,
   DEFAULT_BUSINESS,
+  DEFAULT_GEO_AEO,
+  type GeoAeo,
   type Seo,
   type Social,
   type Business,
@@ -46,7 +48,7 @@ export default async function Admin() {
     );
   const [
     products, markup, orders, items, customers, catMarkup, seo, social, business,
-    sitePhotos, heroSlidesStored, solarServicePage, sheetCfg, sheetWritebackStatus, extraClients, hiddenClients,
+    sitePhotos, heroSlidesStored, solarServicePage, sheetCfg, sheetWritebackStatus, extraClients, hiddenClients, geoAeo,
   ] = await Promise.all([
     listProducts(true),
     getMarkup(),
@@ -70,6 +72,7 @@ export default async function Admin() {
     getWebsiteCatalogSyncStatus(),
     getSettingList<ExtraClient>("extra_clients"),
     getSettingList<string>("hidden_clients"),
+    getSetting<GeoAeo>("geo_aeo", DEFAULT_GEO_AEO),
   ]);
   const awaiting = orders.filter(o => o.status === "awaiting_payment").length;
   const heroSlides = getHeroSlides(heroSlidesStored, sitePhotos.hero);
@@ -129,6 +132,7 @@ export default async function Admin() {
             sitePhotos={sitePhotos}
             extraClients={extraClients}
             hiddenClients={hiddenClients}
+            geoAeo={geoAeo}
           />
         ),
         analytics: <GoogleAnalytics />,

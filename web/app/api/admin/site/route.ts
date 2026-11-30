@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/admin";
-import { setSetting, cleanText, cleanUrl, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, cleanExtraClients } from "@/lib/settings";
+import { setSetting, cleanText, cleanUrl, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, DEFAULT_GEO_AEO, cleanExtraClients } from "@/lib/settings";
 import { bad, ok } from "@/lib/http";
 import { sanitizeHeroSlides } from "@/lib/hero-carousel";
 import { sanitizeSolarServicePage } from "@/lib/service-page-validation";
@@ -60,6 +60,22 @@ export async function PUT(req: Request) {
     const list = cleanExtraClients(b.extraClients);
     if (!list) return bad("Each client needs a name, and photos must be an uploaded image or HTTPS URL.");
     await setSetting("extra_clients", list);
+  }
+  if (b.geoAeo && typeof b.geoAeo === "object") {
+    const g = b.geoAeo as Record<string, unknown>;
+    const rawFaqs = Array.isArray(g.faqItems) ? g.faqItems.slice(0, 12) : DEFAULT_GEO_AEO.faqItems;
+    const faqItems = rawFaqs.map((item) => {
+      const faq = (item ?? {}) as Record<string, unknown>;
+      return { question: cleanText(faq.question, 180), answer: cleanText(faq.answer, 700) };
+    }).filter((faq) => faq.question && faq.answer);
+    await setSetting("geo_aeo", {
+      enabled: g.enabled !== false,
+      aiSummary: cleanText(g.aiSummary, 1200) || DEFAULT_GEO_AEO.aiSummary,
+      serviceAreas: cleanText(g.serviceAreas, 1000),
+      expertise: cleanText(g.expertise, 1600),
+      entityAliases: cleanText(g.entityAliases, 500),
+      faqItems,
+    });
   }
   if (b.business) {
     const out: Record<string, string> = {};

@@ -10,6 +10,28 @@ export type Social = {
 };
 export type Business = { name: string; phone: string; email: string; street: string; city: string; region: string; postal: string; country: string; hours: string; logo: string };
 
+export type GeoAeo = {
+  enabled: boolean;
+  aiSummary: string;
+  serviceAreas: string;
+  expertise: string;
+  entityAliases: string;
+  faqItems: { question: string; answer: string }[];
+};
+
+export const DEFAULT_GEO_AEO: GeoAeo = {
+  enabled: true,
+  aiSummary: "NextEdge Access Solutions (NEAS) OPC is a Philippine specialist contractor providing rope access, work-at-height, industrial inspection, NDT support, façade maintenance, telecom tower services, met mast support and renewable energy field services for commercial, industrial and energy-sector clients.",
+  serviceAreas: "Philippines\nBulacan\nMetro Manila\nLuzon\nVisayas\nMindanao",
+  expertise: "Industrial rope access\nIRATA-aligned work-at-height services\nWind turbine access and maintenance support\nOffshore and onshore access support\nMet mast and telecom tower services\nIndustrial NDT and inspection support\nFaçade inspection and maintenance\nHeight safety and PPE solutions",
+  entityAliases: "NextEdge Access Solutions\nNEAS\nNextEdge Access Solutions OPC",
+  faqItems: [
+    { question: "What services does NextEdge Access Solutions provide?", answer: "NEAS provides specialist rope access, work-at-height support, industrial inspection, NDT support, façade maintenance, telecom tower and met mast services, renewable energy field support, and height-safety solutions. Scope is confirmed against each project's requirements." },
+    { question: "Where does NEAS provide rope access services?", answer: "NEAS is based in the Philippines and can discuss projects across Luzon, Visayas and Mindanao, subject to project scope, mobilization requirements and resource availability." },
+    { question: "Does NEAS support wind energy and renewable energy projects?", answer: "NEAS can provide specialist access and field support for renewable energy projects, including wind turbine access, inspection and maintenance support, subject to technical review and agreed scope." },
+  ],
+};
+
 export const DEFAULT_SEO: Seo = {
   title: "NEAS — IRATA Rope Access & Height Safety, Philippines",
   description: "Rope access, NDT inspection, façade, telecom, met mast and wind turbine services, plus PPE supply. Supporting industrial and renewable-energy projects across the Philippines.",

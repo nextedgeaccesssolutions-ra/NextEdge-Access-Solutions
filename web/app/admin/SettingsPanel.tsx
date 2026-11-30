@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import type { Seo, Social, Business, ExtraClient } from "@/lib/settings";
+import type { Seo, Social, Business, ExtraClient, GeoAeo } from "@/lib/settings";
 import { safeHttpsUrl, safeImageUrl } from "@/lib/html-safety";
 
-type Tab = "seo" | "google" | "social" | "photos";
+type Tab = "seo" | "google" | "social" | "photos" | "geoaeo";
 
 const PHOTO_FIELDS = [
   [
@@ -97,11 +97,13 @@ export default function SettingsPanel(props: {
   sitePhotos: Record<string, string>;
   extraClients?: ExtraClient[];
   hiddenClients?: string[];
+  geoAeo: GeoAeo;
 }) {
   const [tab, setTab] = useState<Tab>("seo");
   const [seo, setSeo] = useState(props.seo);
   const [social, setSocial] = useState(props.social);
   const [biz, setBiz] = useState(props.business);
+  const [geoAeo, setGeoAeo] = useState<GeoAeo>(props.geoAeo);
   const [sitePhotos, setSitePhotos] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       PHOTO_FIELDS.map(([key, , , fallback]) => [
@@ -182,6 +184,7 @@ export default function SettingsPanel(props: {
             ["google", "Google Business"],
             ["social", "Social media"],
             ["photos", "Website Photos"],
+            ["geoaeo", "GEO & AEO"],
           ] as const
         ).map(([k, l]) => (
           <button
@@ -293,6 +296,51 @@ export default function SettingsPanel(props: {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {tab === "geoaeo" && (
+        <div className="card" style={{ maxWidth: 900 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <div><h3 style={{ margin: 0 }}>Generative Engine & Answer Engine Optimization</h3><p className="muted" style={{ margin: "5px 0 0", fontSize: 13 }}>Control the verified facts and clear answers that search engines and AI assistants can understand.</p></div>
+            <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}><input type="checkbox" checked={geoAeo.enabled} onChange={e => setGeoAeo({ ...geoAeo, enabled: e.target.checked })} /> Enable GEO/AEO data</label>
+          </div>
+          <div style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 14, margin: "14px 0", background: "var(--surface, #f8fafc)" }}>
+            <b>What this controls</b>
+            <ul className="muted" style={{ fontSize: 13, lineHeight: 1.7, marginBottom: 0 }}>
+              <li>GEO: consistent NEAS entity information, expertise and service coverage for AI-assisted discovery.</li>
+              <li>AEO: concise, factual answers to common buyer questions, published visibly and marked up with structured data.</li>
+              <li>Schema.org: adds relevant expertise and FAQ information to the existing business entity graph.</li>
+            </ul>
+          </div>
+          <Field label="AI-readable company summary" hint="A factual description of who NEAS is, what it does and who it serves. Avoid unsupported certifications, guarantees or project claims.">
+            <textarea rows={5} maxLength={1200} value={geoAeo.aiSummary} onChange={e => setGeoAeo({ ...geoAeo, aiSummary: e.target.value })} />
+          </Field>
+          <Field label="Service areas (one per line)" hint="Only list areas where NEAS genuinely accepts or can mobilize for work.">
+            <textarea rows={4} maxLength={1000} value={geoAeo.serviceAreas} onChange={e => setGeoAeo({ ...geoAeo, serviceAreas: e.target.value })} />
+          </Field>
+          <Field label="Core expertise and services (one per line)" hint="Use clear service names that match your public service pages and proposals.">
+            <textarea rows={6} maxLength={1600} value={geoAeo.expertise} onChange={e => setGeoAeo({ ...geoAeo, expertise: e.target.value })} />
+          </Field>
+          <Field label="Brand names and aliases (one per line)" hint="Helps disambiguate NEAS and its full company name in search.">
+            <textarea rows={3} maxLength={500} value={geoAeo.entityAliases} onChange={e => setGeoAeo({ ...geoAeo, entityAliases: e.target.value })} />
+          </Field>
+          <h4 style={{ margin: "18px 0 8px" }}>Answer Engine FAQs</h4>
+          <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>Keep answers direct, specific and consistent with actual NEAS capabilities. Published FAQs are visible on the homepage and eligible for FAQPage structured data; search engines decide how to display them.</p>
+          <div style={{ display: "grid", gap: 12 }}>
+            {geoAeo.faqItems.map((item, index) => (
+              <div key={index} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 12 }}>
+                <Field label={`Question ${index + 1}`}><input maxLength={180} value={item.question} onChange={e => setGeoAeo({ ...geoAeo, faqItems: geoAeo.faqItems.map((faq, i) => i === index ? { ...faq, question: e.target.value } : faq) })} /></Field>
+                <Field label="Answer"><textarea rows={3} maxLength={700} value={item.answer} onChange={e => setGeoAeo({ ...geoAeo, faqItems: geoAeo.faqItems.map((faq, i) => i === index ? { ...faq, answer: e.target.value } : faq) })} /></Field>
+                <button type="button" className="btn btn-ghost" disabled={geoAeo.faqItems.length <= 1} onClick={() => setGeoAeo({ ...geoAeo, faqItems: geoAeo.faqItems.filter((_, i) => i !== index) })}>Remove FAQ</button>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+            <button type="button" className="btn btn-ghost" disabled={geoAeo.faqItems.length >= 12} onClick={() => setGeoAeo({ ...geoAeo, faqItems: [...geoAeo.faqItems, { question: "", answer: "" }] })}>+ Add FAQ</button>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => save({ geoAeo })}>Save GEO & AEO</button>
+          </div>
+          <p className="muted" style={{ fontSize: 11, marginBottom: 0 }}>No API keys are required. This module does not claim or guarantee rankings, AI citations or inclusion in generated answers.</p>
         </div>
       )}
 
