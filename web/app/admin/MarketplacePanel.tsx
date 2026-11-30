@@ -52,7 +52,7 @@ export default function MarketplacePanel() {
     {rows.map(p => <article key={p.id} style={{ border: "1px solid #d7dce0", borderRadius: 12, padding: 14, display: "grid", gap: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div><b>{p.name}</b><div className="muted">{p.category} · {p.code || p.id} · Website price: {peso(p.price)}</div></div>
-        <div><b>{p.approved ? "Approved snapshot" : "Not approved"}</b><div className="muted">{p.approved_price == null ? "—" : peso(p.approved_price)}</div></div>
+        <div><b>{!p.approved ? "Not approved" : p.approved_price != null && Math.abs(p.approved_price - p.price) < 0.005 ? "Approved snapshot · current" : "Price changed · reapproval required"}</b><div className="muted">{p.approved_price == null ? "—" : peso(p.approved_price)}</div></div>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap" }}>
         <label style={{ display: "grid", gap: 4 }}>Verified physical stock
