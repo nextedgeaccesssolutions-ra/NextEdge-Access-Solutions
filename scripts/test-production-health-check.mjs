@@ -17,6 +17,11 @@ test("production health watch is scheduled every 30 minutes and can be run manua
   assert.match(workflow, /issues:\s*write/);
 });
 
+test("production health watch pins Node 22 and allows bounded retry time", () => {
+  assert.match(workflow, /name: Set up Node\.js[\s\S]*?node-version: 22/);
+  assert.match(workflow, /probe-production:[\s\S]*?timeout-minutes: 15/);
+});
+
 test("production health watch uses least-privilege read-only repository access", () => {
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*read/);
   assert.doesNotMatch(workflow, /^\s+contents:\s*write\s*$/m);
