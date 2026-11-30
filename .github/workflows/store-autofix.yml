@@ -17,8 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: store-autofix-${{ github.ref }}
@@ -108,7 +107,7 @@ jobs:
         run: pnpm build
 
   probe-production:
-    name: Store smoke probe (auto-detect, auto-report)
+    name: Production health probe (auto-detect, auto-report)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -117,8 +116,7 @@ jobs:
       issues: write
       statuses: read
     env:
-      PROD_URL: "https://www.nextedge-access-solutions.com"
-      PROBE_PRODUCT: "https://www.nextedge-access-solutions.com/store/p/s474c1ac9f7"
+      NEAS_BASE_URL: "https://www.nextedge-access-solutions.com"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -140,61 +138,28 @@ jobs:
           done
           echo "Deploy not finished after 12 minutes; probing the current production."
 
-      - name: Probe storefront and structured data
+      - name: Probe public website, store and service health
         id: probe
-        run: |
-          set -u
-          FAILS=""
-          note() { echo "$1"; FAILS="${FAILS}${1}; "; }
-
-          for path in "/" "/store"; do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "${PROD_URL}${path}" || echo "000")
-            echo "GET ${path} -> ${CODE}"
-            if [ "${CODE}" != "200" ]; then note "FAIL GET ${path} expected=200 got=${CODE}"; fi
-          done
-
-          # Probe a product that currently exists: product IDs change when the catalog is reloaded,
-          # so take the first product link from /store and fall back to PROBE_PRODUCT.
-          FIRST=$(curl -sL "${PROD_URL}/store" | grep -oE '/store/p/[A-Za-z0-9_-]+' | head -1 || true)
-          PRODUCT_URL="${PROBE_PRODUCT}"
-          if [ -n "${FIRST}" ]; then PRODUCT_URL="${PROD_URL}${FIRST}"; fi
-          echo "Probing ${PRODUCT_URL}"
-          PCODE=$(curl -sL -o /tmp/product.html -w "%{http_code}" "${PRODUCT_URL}" || echo "000")
-          if [ "${PCODE}" != "200" ]; then note "FAIL product page ${PRODUCT_URL} expected=200 got=${PCODE}"; fi
-          if grep -q '"seller"' /tmp/product.html; then
-            echo "seller markup present"
-          else
-            note "FAIL product JSON-LD missing seller (PR #239 regression)"
-          fi
-
-          if grep -q 'brand.*NEAS' /tmp/product.html; then
-            note "INFO product still asserts Brand=NEAS (see PR #239 follow-up)"
-          fi
-
-          RCODE=$(curl -s -o /dev/null -w "%{http_code}" "${PROD_URL}/admin/ai-workforce" || echo "000")
-          echo "/admin/ai-workforce -> ${RCODE}"
-          if [ "${RCODE}" != "301" ] && [ "${RCODE}" != "302" ] && [ "${RCODE}" != "307" ] && [ "${RCODE}" != "308" ]; then
-            note "INFO /admin/ai-workforce expected=redirect got=${RCODE} (ok until PR #240 merges)"
-          fi
-
-          echo "summary=${FAILS:-all-green}" >> "$GITHUB_OUTPUT"
-          if echo "${FAILS}" | grep -q "FAIL"; then
-            echo "verdict=fail" >> "$GITHUB_OUTPUT"
-          else
-            echo "verdict=pass" >> "$GITHUB_OUTPUT"
-          fi
+        continue-on-error: true
+        run: node scripts/production-health-check.mjs
 
       - name: File or update rolling watch issue
-        if: steps.probe.outputs.verdict == 'fail'
+        if: steps.probe.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SUMMARY: ${{ steps.probe.outputs.summary }}
+          SUMMARY: ${{ steps.probe.outputs.summary || 'Probe failed before writing a summary.' }}
         run: |
-          TITLE="[auto-watch] Store production probe failures"
-          BODY="Automated store probe failed at $(date -u +%FT%TZ). Evidence: ${SUMMARY}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Check Rich Results Test before touching markup."
+          TITLE="[auto-watch] NEAS production health failures"
+          BODY="Automated NEAS production health check failed at $(date -u +%FT%TZ). Evidence: ${SUMMARY}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Review the failing endpoint and repair through a tested pull request."
           EXISTING=$(gh issue list --state open --search "${TITLE} in:title" --json number --jq '.[0].number' || true)
           if [ -n "${EXISTING}" ]; then
             gh issue comment "${EXISTING}" --body "${BODY}"
           else
-            gh issue create --title "${TITLE}" --body "${BODY}" --label "automation"
+            gh issue create --title "${TITLE}" --body "${BODY}"
           fi
+
+      - name: Mark the health run failed after reporting the incident
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "Production health checks failed. See the incident issue and step summary."
+          exit 1
