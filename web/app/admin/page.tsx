@@ -8,6 +8,7 @@ import SolarServiceManager from "./SolarServiceManager";
 import SheetSync from "./SheetSync";
 import SheetWriteback from "./SheetWriteback";
 import ShopeePanel from "./ShopeePanel";
+import MarketplacePanel from "./MarketplacePanel";
 import GoogleAnalytics from "./GoogleAnalytics";
 import AdminShell from "./AdminShell";
 import {
@@ -124,6 +125,7 @@ export default async function Admin() {
           <SheetWriteback initial={sheetWritebackStatus} />
         </>,
         shopee: <ShopeePanel />,
+        marketplace: <MarketplacePanel />,
         website: (
           <SettingsPanel
             seo={seo}
