@@ -38,7 +38,7 @@ export async function PATCH(req: Request) {
       if (!current || !current.active) return bad("Only active website products can be approved.");
       const [state] = await sql`select stock_quantity from neas_marketplace_products where product_id = ${id}`;
       if (state?.stock_quantity == null || Number(state.stock_quantity) <= 0) return bad("Enter verified physical stock above zero before approval.");
-      if (!current.image || !/^https?:\/\//i.test(current.image)) return bad("A valid public product image URL is required before approval.");
+      if (!current.image || !(/^https?:\/\//i.test(current.image) || (current.image.startsWith("/") && !current.image.startsWith("//")))) return bad("A valid public product image URL is required before approval.");
       await sql`insert into neas_marketplace_products (product_id, approved_price, approved_at, approved, meta_status, updated_at)
         values (${id}, ${current.price}, now(), true, 'feed_ready', now())
         on conflict (product_id) do update set approved_price = excluded.approved_price, approved_at = now(), approved = true, meta_status = 'feed_ready', updated_at = now()`;
@@ -57,7 +57,7 @@ export async function PATCH(req: Request) {
       const metaAllowed = ["not_submitted", "feed_ready", "listed", "rejected", "paused"];
       const personalAllowed = ["not_listed", "draft", "pending_review", "active", "sold", "removed"];
       if (!metaAllowed.includes(meta) || !personalAllowed.includes(personal)) return bad("Invalid listing status.");
-      if (url && !/^https:\/\/www\.facebook\.com\//i.test(url)) return bad("Marketplace listing URL must be a Facebook HTTPS URL.");
+      if (url && !/^https:\/\/([a-z0-9-]+\.)?facebook\.com\//i.test(url)) return bad("Marketplace listing URL must be a Facebook HTTPS URL.");
       await sql`insert into neas_marketplace_products (product_id, meta_status, personal_status, personal_url, updated_at)
         values (${id}, ${meta}, ${personal}, ${url || null}, now())
         on conflict (product_id) do update set meta_status = excluded.meta_status, personal_status = excluded.personal_status, personal_url = excluded.personal_url, updated_at = now()`;
