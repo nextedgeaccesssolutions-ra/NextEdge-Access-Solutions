@@ -64,11 +64,11 @@ export function csvField(value: unknown): string {
 
 export async function getApprovedMetaFeed() {
   const rows = await getMarketplaceRows();
-  const base = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://www.nextedge-access-solutions.com").replace(/\/$/, "");
+  const base = "https://www.nextedge-access-solutions.com";
   return rows.filter((p) =>
     p.active && p.approved && p.stock_quantity !== null && p.stock_quantity > 0 &&
     p.approved_price !== null && Math.abs(p.approved_price - p.price) < 0.005 &&
-    /^https?:\/\//i.test(p.image || "")
+    Boolean(p.image && (/^https?:\/\//i.test(p.image) || (p.image.startsWith("/") && !p.image.startsWith("//"))))
   ).map((p) => ({
     id: p.id,
     title: p.name,
@@ -76,8 +76,8 @@ export async function getApprovedMetaFeed() {
     availability: "in stock",
     condition: "new",
     price: p.approved_price!.toFixed(2) + " PHP",
-    link: base + "/store",
-    image_link: p.image,
+    link: base + "/store/p/" + encodeURIComponent(p.id),
+    image_link: /^https?:\/\//i.test(p.image) ? p.image : base + p.image,
     brand: "NEAS",
     inventory: p.stock_quantity,
   }));
