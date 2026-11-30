@@ -64,7 +64,7 @@ export function csvField(value: unknown): string {
 
 export async function getApprovedMetaFeed() {
   const rows = await getMarketplaceRows();
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://nextedge-access-solutions.com").replace(/\/$/, "");
+  const base = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://www.nextedge-access-solutions.com").replace(/\/$/, "");
   return rows.filter((p) =>
     p.active && p.approved && p.stock_quantity !== null && p.stock_quantity > 0 &&
     p.approved_price !== null && Math.abs(p.approved_price - p.price) < 0.005 &&
