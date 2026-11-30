@@ -30,6 +30,7 @@ test("UI wrappers match the installed DayPicker, Recharts and resizable-panels A
   assert.match(chart, /RechartsPrimitive\.TooltipContentProps/);
   assert.match(chart, /RechartsPrimitive\.LegendPayload/);
   assert.match(chart, /RechartsPrimitive\.VerticalAlignmentType/);
+  assert.match(chart, /key=\{key\}/);
   assert.doesNotMatch(chart, /Pick<RechartsPrimitive\.LegendProps,\s*"payload"/);
 
   assert.match(resizable, /ResizablePrimitive\.Group/);
