@@ -46,7 +46,7 @@ export default function MarketplacePanel() {
     <div style={{ padding: 16, border: "1px solid #d7dce0", borderRadius: 12 }}>
       <h2 style={{ marginTop: 0 }}>NEAS Marketplace Synchronization</h2>
       <p className="muted">Website prices remain the source of truth. Record verified physical stock, then explicitly approve each product. Approval snapshots the current website price; if the website price changes, the item automatically drops out of the Meta feed until re-approved.</p>
-      <p><b>Meta Business catalog:</b> secure CSV feed · <b>Personal Marketplace:</b> manual listing status and URL tracking. This panel does not publish listings or change website prices.</p>
+      <p><b>Meta Business catalog:</b> secure CSV feed · <b>Personal Marketplace:</b> manual listing status and URL tracking. This panel does not publish listings or change website prices.</p><p><a href="https://web.facebook.com/marketplace/status" target="_blank" rel="noreferrer">Open your Facebook Marketplace listing status ↗</a></p>
       {message && <p role="status" style={{ color: "#9a5b00" }}>{message}</p>}
     </div>
     {rows.map(p => <article key={p.id} style={{ border: "1px solid #d7dce0", borderRadius: 12, padding: 14, display: "grid", gap: 10 }}>
