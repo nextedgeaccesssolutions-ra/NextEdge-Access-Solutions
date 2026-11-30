@@ -63,12 +63,17 @@ export function csvField(value: unknown): string {
   return '"' + s.replace(/"/g, '""') + '"';
 }
 
+/**
+ * Approved products automatically use the current NEAS website product fields
+ * and price. approved_price remains an initial approval/audit snapshot only;
+ * later website price edits do not require per-change reapproval.
+ */
 export async function getApprovedMetaFeed() {
   const rows = await getMarketplaceRows();
-  const base = "https://www.nextedge-access-solutions.com";
+  const base = "https://www.next-edge-access-solutions.com";
   return rows.filter((p) =>
     p.active && p.approved && p.stock_quantity !== null && p.stock_quantity > 0 &&
-    p.approved_price !== null && Math.abs(p.approved_price - p.price) < 0.005 &&
+    Number.isFinite(Number(p.price)) && Number(p.price) > 0 &&
     isHttpsImageReference(p.image)
   ).map((p) => ({
     id: p.id,
@@ -76,7 +81,7 @@ export async function getApprovedMetaFeed() {
     description: p.name + (p.code ? " | SKU: " + p.code : "") + " | NEAS PPE & Rope Access Equipment",
     availability: "in stock",
     condition: "new",
-    price: p.approved_price!.toFixed(2) + " PHP",
+    price: Number(p.price).toFixed(2) + " PHP",
     link: base + "/store/p/" + encodeURIComponent(p.id),
     image_link: p.image.startsWith("/") ? base + p.image : p.image,
     brand: "NEAS",
