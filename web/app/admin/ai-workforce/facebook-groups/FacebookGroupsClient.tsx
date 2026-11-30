@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 
 type SearchItem = { id: number; industry: string; region: string; keyword: string; search_url: string };
 type Group = {
@@ -20,11 +21,11 @@ const MEMBERSHIP = [
   ["not_requested", "Not requested"], ["request_submitted", "Request submitted"],
   ["joined", "Joined"], ["rejected", "Rejected"], ["questions_received", "Questions received"],
 ];
-const panel: React.CSSProperties = { background: "rgba(9,28,42,.92)", border: "1px solid #254052", borderRadius: 14, padding: 18 };
-const field: React.CSSProperties = { width: "100%", padding: "10px 12px", background: "#071925", color: "#edf4f8", border: "1px solid #355064", borderRadius: 8, outline: "none" };
-const button: React.CSSProperties = { background: "#c9973d", color: "#071925", fontWeight: 800, border: 0, borderRadius: 8, padding: "10px 14px", cursor: "pointer" };
-const muted: React.CSSProperties = { color: "#a9bdca", fontSize: 13 };
-const label: React.CSSProperties = { display: "grid", gap: 6, color: "#dce8ef", fontSize: 13 };
+const panel: CSSProperties = { background: "rgba(9,28,42,.92)", border: "1px solid #254052", borderRadius: 14, padding: 18 };
+const field: CSSProperties = { width: "100%", padding: "10px 12px", background: "#071925", color: "#edf4f8", border: "1px solid #355064", borderRadius: 8, outline: "none" };
+const button: CSSProperties = { background: "#c9973d", color: "#071925", fontWeight: 800, border: 0, borderRadius: 8, padding: "10px 14px", cursor: "pointer" };
+const muted: CSSProperties = { color: "#a9bdca", fontSize: 13 };
+const label: CSSProperties = { display: "grid", gap: 6, color: "#dce8ef", fontSize: 13 };
 
 export default function FacebookGroupsClient() {
   const [data, setData] = useState<State | null>(null);
@@ -76,7 +77,7 @@ export default function FacebookGroupsClient() {
 
   const selectedPending = useMemo(() => selected.filter((id) => data?.groups.some((g) => g.id === id && g.approval_status === "pending")), [selected, data]);
 
-  async function saveGroup(e: React.FormEvent) {
+  async function saveGroup(e: FormEvent) {
     e.preventDefault();
     const result = await request({ action: "saveGroup", ...form, memberCount: Number(form.memberCount) || 0 });
     if (result?.ok) setForm({ groupName: "", groupUrl: "", industry: "Construction", region: "Philippines", description: "", memberCount: "0", activity: "Unknown" });
@@ -87,7 +88,7 @@ export default function FacebookGroupsClient() {
     if (result?.ok) setSelected([]);
   }
 
-  async function convertLead(e: React.FormEvent) {
+  async function convertLead(e: FormEvent) {
     e.preventDefault();
     if (!leadGroup) return;
     const result = await request({ action: "convertToLead", id: leadGroup.id, ...lead });
