@@ -477,6 +477,29 @@ export default function GoogleAnalytics() {
                 flexWrap: "wrap",
               }}
             >
+              <b>GEO · AI assistant referral traffic</b>
+              <span className="muted" style={{ fontSize: 12 }}>GA4 source / medium · selected period</span>
+            </div>
+            {data.sources.filter(item => /chatgpt|perplexity|gemini|copilot|claude|openai|you.com|phind/i.test(item.label)).length ? (
+              <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+                {data.sources.filter(item => /chatgpt|perplexity|gemini|copilot|claude|openai|you.com|phind/i.test(item.label)).map(source => (
+                  <div key={source.label} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid var(--line)", paddingTop: 8, fontSize: 13 }}>
+                    <span>{source.label}</span><b>{fmt(source.value)} sessions</b>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>No identifiable AI-assistant referrals were returned for this period. This is referral traffic only; it does not measure AI answers, brand mentions or citations.</p>}
+            <p className="muted" style={{ fontSize: 11, marginBottom: 0, marginTop: 10 }}>Tracked referrers may include ChatGPT, Perplexity, Gemini, Copilot and Claude when the referring platform passes source information to analytics.</p>
+          </div>
+          <div className="card" style={{ marginBottom: 12 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 10,
+                flexWrap: "wrap",
+              }}
+            >
               <b>Google Search Console · SEO performance</b>
               <span className="muted" style={{ fontSize: 12 }}>
                 {data.searchConsole?.configured

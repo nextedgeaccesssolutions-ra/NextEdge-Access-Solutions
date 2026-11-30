@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, type Seo, type Social, type Business } from "./settings";
+import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, DEFAULT_GEO_AEO, type Seo, type Social, type Business, type GeoAeo } from "./settings";
 import { getSettingList } from "./settings";
 import { getHeroSlides, type HeroCarouselSlide } from "./hero-carousel";
 import { getServiceMeta } from "./services";
@@ -23,8 +23,8 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   let html = cached;
   // The static homepage is served through a route handler; declare Philippine English explicitly.
   html = html.replace(/<html(?:\s[^>]*)?>/i, '<html lang="en-PH">');
-  const [seo, social, biz, sitePhotos, heroSlidesStored] = await Promise.all([
-    getSetting<Seo>("seo", DEFAULT_SEO), getSetting<Social>("social", DEFAULT_SOCIAL), getSetting<Business>("business", DEFAULT_BUSINESS), getSetting<Record<string, string>>("site_photos", {}), getSettingList<HeroCarouselSlide>("hero_carousel"),
+  const [seo, social, biz, sitePhotos, heroSlidesStored, geoAeo] = await Promise.all([
+    getSetting<Seo>("seo", DEFAULT_SEO), getSetting<Social>("social", DEFAULT_SOCIAL), getSetting<Business>("business", DEFAULT_BUSINESS), getSetting<Record<string, string>>("site_photos", {}), getSettingList<HeroCarouselSlide>("hero_carousel"), getSetting<GeoAeo>("geo_aeo", DEFAULT_GEO_AEO),
   ]);
   const canonical = safeHttpsUrl(seo.canonical) ?? DEFAULT_SEO.canonical;
   const origin = new URL(canonical).origin;
@@ -75,8 +75,11 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
     .map(safeHttpsUrl).filter((value): value is string => value !== null);
   const ld = {
     "@context": "https://schema.org", "@type": "LocalBusiness", name: biz.name, url: canonical, image: ogImage,
-    logo: logoSrc.startsWith("/") ? origin + logoSrc : logoSrc, telephone: biz.phone, email: biz.email, description: seo.description,
-    areaServed: { "@type": "Country", name: "Philippines" },
+    logo: logoSrc.startsWith("/") ? origin + logoSrc : logoSrc, telephone: biz.phone, email: biz.email,
+    areaServed: (geoAeo.serviceAreas || "Philippines").split(/\r?\n/).map((area) => area.trim()).filter(Boolean).map((area) => ({ "@type": area === "Philippines" ? "Country" : "AdministrativeArea", name: area })),
+    ...(geoAeo.enabled && geoAeo.expertise.trim() ? { knowsAbout: geoAeo.expertise.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) } : {}),
+    ...(geoAeo.enabled && geoAeo.entityAliases.trim() ? { alternateName: geoAeo.entityAliases.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) } : {}),
+    ...(geoAeo.enabled ? { description: geoAeo.aiSummary || seo.description } : {}),
     ...(biz.street || biz.city ? { address: { "@type": "PostalAddress", streetAddress: biz.street, addressLocality: biz.city, addressRegion: biz.region, postalCode: biz.postal, addressCountry: biz.country } } : {}),
     ...(biz.hours ? { openingHours: biz.hours } : {}),
     ...(googleMapsUrl ? { hasMap: googleMapsUrl } : {}),
@@ -139,6 +142,17 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
     const contactSection = html.indexOf('<section class="contact"');
     if (contactSection >= 0) html = html.slice(0, contactSection) + clientShowcase + html.slice(contactSection);
     else html = html.replace('<footer class="site-footer">', clientShowcase + '<footer class="site-footer">');
+  }
+  if (geoAeo.enabled && geoAeo.faqItems.length) {
+    const faqs = geoAeo.faqItems.filter((item) => item.question.trim() && item.answer.trim()).slice(0, 12);
+    if (faqs.length && !html.includes('id="neas-aeo-faq"')) {
+      const faqSection = `<section id="neas-aeo-faq" aria-labelledby="neas-aeo-faq-title" style="padding:64px 20px;background:#f5f7f8;color:#10202b"><div style="max-width:1000px;margin:0 auto"><div style="color:#9b702e;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:800">NEAS · Answers & Expertise</div><h2 id="neas-aeo-faq-title" style="font-size:clamp(26px,4vw,38px);margin:10px 0 20px">Frequently Asked Questions</h2><div style="display:grid;gap:10px">${faqs.map((item) => `<details style="background:#fff;border:1px solid #d9e0e5;border-radius:10px;padding:16px"><summary style="font-weight:800;cursor:pointer">${esc(item.question)}</summary><p style="line-height:1.7;margin:12px 0 0;color:#42515b">${esc(item.answer)}</p></details>`).join("")}</div></div></section>`;
+      const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
+      const faqMarkup = faqSection + `<script type="application/ld+json">${JSON.stringify(faqSchema).replace(/</g, "\\u003c")}</script>`;
+      const contactIndex = html.indexOf('<section class="contact"');
+      if (contactIndex >= 0) html = html.slice(0, contactIndex) + faqMarkup + html.slice(contactIndex);
+      else html = html.replace('<footer class="site-footer">', faqMarkup + '<footer class="site-footer">');
+    }
   }
   // social links in the side panel
   const map: [string, string][] = [["Facebook", social.facebook], ["LinkedIn", social.linkedin], ["YouTube", social.youtube], ["Instagram", social.instagram], ["TikTok", social.tiktok]];
