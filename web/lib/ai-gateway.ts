@@ -35,7 +35,7 @@ export function mapRegistryProvider(value: unknown): Provider | null {
   return Object.prototype.hasOwnProperty.call(REGISTRY_PROVIDERS, key) ? REGISTRY_PROVIDERS[key] : null;
 }
 
-export type RegistrySelection = { provider: Provider; model: string; routeName: string };
+export type RegistrySelection = { provider: Provider; model: string; routeName: string; timeoutMs?: number };
 
 /** Short cache so routing does not add a Supabase round trip to every inference
  *  call. It also bounds how long a toggle takes to take effect across warm
@@ -60,7 +60,7 @@ async function readEnabledRoutes(fetchImpl: typeof fetch): Promise<Array<Record<
   if (!key) return [];
   const base = process.env.SUPABASE_URL || "https://smlxekhbaefbvdbfxpew.supabase.co";
   const response = await fetchImpl(
-    `${base}/rest/v1/aiw_model_routes?enabled=eq.true&select=route_name,provider,model,priority&order=priority.asc`,
+    `${base}/rest/v1/aiw_model_routes?enabled=eq.true&select=route_name,provider,model,priority,timeout_ms&order=priority.asc`,
     { cache: "no-store", headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" } },
   );
   if (!response.ok) return [];
@@ -77,7 +77,11 @@ export async function selectRegistryRoute(now: number = Date.now(), fetchImpl: t
       const provider = mapRegistryProvider(row.provider);
       const model = String(row.model ?? "").trim();
       if (!provider || !model) continue;
-      selection = { provider, model, routeName: String(row.route_name ?? "") };
+      const timeoutCandidate = Number(row.timeout_ms);
+      const timeoutMs = Number.isFinite(timeoutCandidate) && timeoutCandidate >= 1_000 && timeoutCandidate <= 60_000
+        ? Math.trunc(timeoutCandidate)
+        : undefined;
+      selection = { provider, model, routeName: String(row.route_name ?? ""), ...(timeoutMs ? { timeoutMs } : {}) };
       break;
     }
   } catch {
@@ -245,6 +249,12 @@ export async function generateAIGatewayText(
   // Only honour the registry's model when its provider is the one being used,
   // so a model name is never sent to a runtime it does not belong to.
   const registryModel = registry && registry.provider === provider ? registry.model : undefined;
+  // Treat the saved route timeout as a hard upper bound. An explicit caller timeout may be shorter, never longer.
+  const explicitTimeoutMs = Number.isFinite(options.timeoutMs) && (options.timeoutMs ?? 0) > 0 ? options.timeoutMs : undefined;
+  const timeoutMs = registry?.timeoutMs
+    ? Math.min(explicitTimeoutMs ?? registry.timeoutMs, registry.timeoutMs)
+    : explicitTimeoutMs;
+  const requestOptions = { ...options, ...(timeoutMs ? { timeoutMs } : {}) };
 
   if (provider !== "vercel") {
     const keyName = provider === "openrouter" ? "OPENROUTER_API_KEY"
@@ -255,13 +265,13 @@ export async function generateAIGatewayText(
       return { error: `NEAS AI provider is set to ${provider}, but ${keyName} is missing. Add the key as a Vercel server-side environment variable. No provider fallback was used.` };
     }
     // Direct provider billing is separate from the Vercel project budget. OpenRouter failover is limited to the explicitly configured Groq key; it never falls back from Vercel OIDC or changes the selected provider for other errors.
-    const primary = await generateProviderText(provider, input, apiKey, fetchImpl, registryModel, options);
+    const primary = await generateProviderText(provider, input, apiKey, fetchImpl, registryModel, requestOptions);
     if (provider === "openrouter" && "error" in primary) {
       const failoverReason = openRouterFailoverReason(primary.error);
       if (failoverReason) {
         const groqKey = (process.env.GROQ_API_KEY ?? "").trim();
         if (!groqKey) return { error: `${primary.error} Automatic Groq fallback is not configured because GROQ_API_KEY is missing.` };
-        const fallback = await generateProviderText("groq", input, groqKey, fetchImpl, undefined, options);
+        const fallback = await generateProviderText("groq", input, groqKey, fetchImpl, undefined, requestOptions);
         if (!("error" in fallback)) return { ...fallback, model: `${fallback.model} (automatic fallback after ${failoverReason})` };
         return { error: `${primary.error} Groq fallback also failed: ${fallback.error}` };
       }
@@ -294,7 +304,7 @@ export async function generateAIGatewayText(
         ],
         max_tokens: options.maxTokens ?? 4000,
       }),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 45_000),
+      signal: AbortSignal.timeout(requestOptions.timeoutMs ?? 45_000),
     });
     let response = await gatewayRequest();
     // Retry one short, transient 429 in-place. Respect Retry-After, but keep the

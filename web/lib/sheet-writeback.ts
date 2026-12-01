@@ -30,13 +30,33 @@ export async function syncWebsiteCatalog(): Promise<{ skipped?: string; result?:
   const attemptedAt = new Date().toISOString();
   try {
     const products = await listProducts(true);
-    const rows = products.map((p) => ({
-      productId: String(p.id), sku: String(p.code || ""), name: String(p.name || ""),
-      category: String(p.category || ""), dealerPrice: Number(p.dealer_price || 0),
-      sellingPrice: Number(p.price || 0), imageUrl: imageUrl(p.image || ""),
-      description: String(p.description || ""), technicalSpecifications: String(p.features || ""),
-      specsUrl: String(p.specs_url || ""), active: Boolean(p.active), lastSynced: attemptedAt,
-    }));
+    // A SKU can legitimately appear on duplicate legacy product records. Keep the SKU
+    // on the preferred record (active first, then with imagery); route the other rows
+    // through the stable Product ID fallback instead of dropping or mutating products.
+    const skuOwner = new Map<string, string>();
+    const rankedProducts = [...products].sort((a, b) =>
+      Number(b.active) - Number(a.active) ||
+      Number(Boolean(b.image)) - Number(Boolean(a.image)) ||
+      String(a.id).localeCompare(String(b.id))
+    );
+    for (const product of rankedProducts) {
+      const key = String(product.code || "").replace(/^'/, "").trim().toLowerCase();
+      if (key && !skuOwner.has(key)) skuOwner.set(key, String(product.id));
+    }
+    let productIdFallbackCount = 0;
+    const rows = products.map((p) => {
+      const originalSku = String(p.code || "");
+      const skuKey = originalSku.replace(/^'/, "").trim().toLowerCase();
+      const sku = skuKey && skuOwner.get(skuKey) !== String(p.id) ? "" : originalSku;
+      if (skuKey && !sku) productIdFallbackCount++;
+      return {
+        productId: String(p.id), sku, name: String(p.name || ""),
+        category: String(p.category || ""), dealerPrice: Number(p.dealer_price || 0),
+        sellingPrice: Number(p.price || 0), imageUrl: imageUrl(p.image || ""),
+        description: String(p.description || ""), technicalSpecifications: String(p.features || ""),
+        specsUrl: String(p.specs_url || ""), active: Boolean(p.active), lastSynced: attemptedAt,
+      };
+    });
     if (rows.length > 5000) throw new Error("Safety stop: catalog exceeds the 5,000-product writeback limit.");
     const response = await fetch(endpoint, {
       method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
@@ -48,7 +68,8 @@ export async function syncWebsiteCatalog(): Promise<{ skipped?: string; result?:
     try { data = JSON.parse(responseText) as AppsScriptResponse; }
     catch { throw new Error("Google Apps Script returned a non-JSON response. Check deployment access and execution logs."); }
     if (!data.ok) throw new Error(data.error || "Google Apps Script rejected the catalog update.");
-    const result = (data.total ?? rows.length) + " products exported to " + WEBSITE_CATALOG_TAB + " (" + (data.added ?? 0) + " added, " + (data.updated ?? 0) + " updated).";
+    const fallbackNote = productIdFallbackCount ? ", " + productIdFallbackCount + " duplicate-SKU row(s) matched by Product ID" : "";
+    const result = (data.total ?? rows.length) + " products exported to " + WEBSITE_CATALOG_TAB + " (" + (data.added ?? 0) + " added, " + (data.updated ?? 0) + " updated" + fallbackNote + ").";
     await setSetting("sheet_writeback", { lastAttempt: attemptedAt, lastSync: attemptedAt, lastResult: result, lastError: "", connectionStatus: "connected" } satisfies WebsiteCatalogSyncStatus);
     return { result };
   } catch (error) {

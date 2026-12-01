@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, type Seo, type Social, type Business } from "./settings";
+import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, DEFAULT_GEO_AEO, type Seo, type Social, type Business, type GeoAeo } from "./settings";
+import { getSettingList } from "./settings";
+import { getHeroSlides, type HeroCarouselSlide } from "./hero-carousel";
 import { getServiceMeta } from "./services";
 import { addAccessibleLabelsToSideSocialAnchors, appendAfterSideSocialAnchor, replaceSideSocialAnchor, safeHttpsUrl, safeImageUrl } from "./html-safety";
 
@@ -21,8 +23,8 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   let html = cached;
   // The static homepage is served through a route handler; declare Philippine English explicitly.
   html = html.replace(/<html(?:\s[^>]*)?>/i, '<html lang="en-PH">');
-  const [seo, social, biz, sitePhotos] = await Promise.all([
-    getSetting<Seo>("seo", DEFAULT_SEO), getSetting<Social>("social", DEFAULT_SOCIAL), getSetting<Business>("business", DEFAULT_BUSINESS), getSetting<Record<string, string>>("site_photos", {}),
+  const [seo, social, biz, sitePhotos, heroSlidesStored, geoAeo] = await Promise.all([
+    getSetting<Seo>("seo", DEFAULT_SEO), getSetting<Social>("social", DEFAULT_SOCIAL), getSetting<Business>("business", DEFAULT_BUSINESS), getSetting<Record<string, string>>("site_photos", {}), getSettingList<HeroCarouselSlide>("hero_carousel"), getSetting<GeoAeo>("geo_aeo", DEFAULT_GEO_AEO),
   ]);
   const canonical = safeHttpsUrl(seo.canonical) ?? DEFAULT_SEO.canonical;
   const origin = new URL(canonical).origin;
@@ -39,6 +41,27 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   for (const [original, replacement] of Object.entries(photoSources)) {
     if (replacement !== original) html = html.split(original).join(esc(replacement));
   }
+  // Render the admin-published carousel into the static homepage hero.
+  // Hide the specific Met Mast photo requested for removal; leave every other managed slide unchanged.
+  const heroSlides = getHeroSlides(heroSlidesStored, sitePhotos.hero).filter((slide) =>
+    slide.enabled && slide.image !== "/api/img/6de747ed795cabee",
+  );
+  if (heroSlides.length) {
+    const first = heroSlides[0];
+    const markup = heroSlides.map((slide, index) => {
+      const image = index === 0 ? `style="background-image:url(&quot;${esc(slide.image)}&quot;)"` : `data-bg="${esc(slide.image)}"`;
+      return `<div class="hero-slide" data-label="${esc(slide.label)}" data-title="${esc(slide.title)}" data-description="${esc(slide.description)}" data-cta-label="${esc(slide.ctaLabel)}" data-cta-url="${esc(slide.ctaUrl)}" ${image}></div>`;
+    }).join("");
+    // Replace the complete hero background wrapper so legacy fallback slides do not remain in the carousel.
+    // The old inner-wrapper regex stopped at the first slide and left stale photos (including Met Mast Towers) behind.
+    html = html.replace(/<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="neas-fog">)/, `<div class="hero-bg"><div class="hero-slides">${markup}</div></div>`);
+    html = html.replace(/<div class="hero-eyebrow">[\s\S]*?<\/div>/, `<div class="hero-eyebrow">${esc(first.label)}</div>`);
+    html = html.replace(/<h1 class="hero-title">[\s\S]*?<\/h1>/, `<h1 class="hero-title">${esc(first.title)}</h1>`);
+    html = html.replace(/<p class="hero-sub">[\s\S]*?<\/p>/, `<p class="hero-sub">${esc(first.description)}</p>`);
+    html = html.replace(/<div class="hero-actions">[\s\S]*?<\/div>/, `<div class="hero-actions"><a href="${esc(first.ctaUrl)}" class="btn btn-primary">${esc(first.ctaLabel)}</a></div>`);
+    const sync = `<script>(function(){var root=document.querySelector(".hero-slides"),slides=root?Array.prototype.slice.call(root.querySelectorAll(".hero-slide")):[],title=document.querySelector(".hero-title"),desc=document.querySelector(".hero-sub"),actions=document.querySelector(".hero-actions"),label=document.querySelector(".hero-eyebrow");if(!slides.length||!title||!desc||!actions)return;function apply(el){title.textContent=el.dataset.title||"";desc.textContent=el.dataset.description||"";if(label)label.textContent=el.dataset.label||"";var link=document.createElement("a");link.className="btn btn-primary";link.href=el.dataset.ctaUrl||"/contact";link.textContent=el.dataset.ctaLabel||"Contact NEAS";actions.replaceChildren(link);}apply(slides[0]);var observer=new MutationObserver(function(){var active=slides.find(function(el){return el.classList.contains("on");});if(active)apply(active);});slides.forEach(function(el){observer.observe(el,{attributes:true,attributeFilter:["class"]});});})();</script>`;
+    html = html.replace("</body>", sync + "</body>");
+  }
   // Normalize the legacy public contact record to the verified NEAS business details.
   if (!biz.street?.trim()) biz.street = "B 15 Lot 6, Marilao Grand Villas, Barangay Loma de Gato";
   if (!biz.city?.trim()) biz.city = "Marilao";
@@ -52,8 +75,11 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
     .map(safeHttpsUrl).filter((value): value is string => value !== null);
   const ld = {
     "@context": "https://schema.org", "@type": "LocalBusiness", name: biz.name, url: canonical, image: ogImage,
-    logo: logoSrc.startsWith("/") ? origin + logoSrc : logoSrc, telephone: biz.phone, email: biz.email, description: seo.description,
-    areaServed: { "@type": "Country", name: "Philippines" },
+    logo: logoSrc.startsWith("/") ? origin + logoSrc : logoSrc, telephone: biz.phone, email: biz.email,
+    areaServed: (geoAeo.serviceAreas || "Philippines").split(/\r?\n/).map((area) => area.trim()).filter(Boolean).map((area) => ({ "@type": area === "Philippines" ? "Country" : "AdministrativeArea", name: area })),
+    ...(geoAeo.enabled && geoAeo.expertise.trim() ? { knowsAbout: geoAeo.expertise.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) } : {}),
+    ...(geoAeo.enabled && geoAeo.entityAliases.trim() ? { alternateName: geoAeo.entityAliases.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) } : {}),
+    ...(geoAeo.enabled ? { description: geoAeo.aiSummary || seo.description } : {}),
     ...(biz.street || biz.city ? { address: { "@type": "PostalAddress", streetAddress: biz.street, addressLocality: biz.city, addressRegion: biz.region, postalCode: biz.postal, addressCountry: biz.country } } : {}),
     ...(biz.hours ? { openingHours: biz.hours } : {}),
     ...(googleMapsUrl ? { hasMap: googleMapsUrl } : {}),
@@ -116,6 +142,17 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
     const contactSection = html.indexOf('<section class="contact"');
     if (contactSection >= 0) html = html.slice(0, contactSection) + clientShowcase + html.slice(contactSection);
     else html = html.replace('<footer class="site-footer">', clientShowcase + '<footer class="site-footer">');
+  }
+  if (geoAeo.enabled && geoAeo.faqItems.length) {
+    const faqs = geoAeo.faqItems.filter((item) => item.question.trim() && item.answer.trim()).slice(0, 12);
+    if (faqs.length && !html.includes('id="neas-aeo-faq"')) {
+      const faqSection = `<section id="neas-aeo-faq" aria-labelledby="neas-aeo-faq-title" style="padding:64px 20px;background:#f5f7f8;color:#10202b"><div style="max-width:1000px;margin:0 auto"><div style="color:#9b702e;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:800">NEAS · Answers & Expertise</div><h2 id="neas-aeo-faq-title" style="font-size:clamp(26px,4vw,38px);margin:10px 0 20px">Frequently Asked Questions</h2><div style="display:grid;gap:10px">${faqs.map((item) => `<details style="background:#fff;border:1px solid #d9e0e5;border-radius:10px;padding:16px"><summary style="font-weight:800;cursor:pointer">${esc(item.question)}</summary><p style="line-height:1.7;margin:12px 0 0;color:#42515b">${esc(item.answer)}</p></details>`).join("")}</div></div></section>`;
+      const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
+      const faqMarkup = faqSection + `<script type="application/ld+json">${JSON.stringify(faqSchema).replace(/</g, "\\u003c")}</script>`;
+      const contactIndex = html.indexOf('<section class="contact"');
+      if (contactIndex >= 0) html = html.slice(0, contactIndex) + faqMarkup + html.slice(contactIndex);
+      else html = html.replace('<footer class="site-footer">', faqMarkup + '<footer class="site-footer">');
+    }
   }
   // social links in the side panel
   const map: [string, string][] = [["Facebook", social.facebook], ["LinkedIn", social.linkedin], ["YouTube", social.youtube], ["Instagram", social.instagram], ["TikTok", social.tiktok]];
