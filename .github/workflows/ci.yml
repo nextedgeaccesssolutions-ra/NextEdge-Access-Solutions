@@ -66,6 +66,9 @@ jobs:
       - name: Test AI Workforce specialist skill registry
         run: npm run test:aiw-skills
         working-directory: web
+      - name: Test AI Workforce work-order review state
+        run: node --test scripts/test-aiw-work-order-review.mjs
+        working-directory: web
 
       - name: Test homepage reduced-motion fallback
         run: node --test scripts/test-homepage-reduced-motion.mjs
