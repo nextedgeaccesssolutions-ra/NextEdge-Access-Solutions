@@ -121,3 +121,15 @@ describe("service landing page image metadata", () => {
     }
   });
 });
+
+describe("homepage hero motion and responsive framing", () => {
+  it("keeps hero slides static and fade-only while preserving responsive framing", () => {
+    const heroRule = html.match(/\.hero-slide\{[^}]*\}/)?.[0] ?? "";
+    const activeHeroRule = html.match(/\.hero-slide\.on\{[^}]*\}/)?.[0] ?? "";
+    expect(heroRule).toMatch(/transform:none/);
+    expect(activeHeroRule).toMatch(/transform:none/);
+    expect(`${heroRule}${activeHeroRule}`).not.toMatch(/scale\(/);
+    expect(html).toContain("@media(min-aspect-ratio:21/9){.hero-slide{background-size:cover;background-position:center 45%}}");
+    expect(html).toContain("@media(max-width:768px){.hero-slide{background-size:cover;background-position:center center}}");
+  });
+});
