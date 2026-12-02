@@ -23,3 +23,11 @@ test("normal-motion visitors retain the six-slide sequence and existing timing",
   assert.match(slideshow, /setTimeout\(next,5000\)/);
   assert.match(slideshow, /setTimeout\(next,6000\)/);
 });
+
+test("hero slides remain static and fade-only without zoom transforms", () => {
+  const heroRule = html.match(/\.hero-slide\{[^}]*\}/)?.[0] ?? "";
+  const activeHeroRule = html.match(/\.hero-slide\.on\{[^}]*\}/)?.[0] ?? "";
+  assert.match(heroRule, /transform:none/);
+  assert.match(activeHeroRule, /transform:none/);
+  assert.doesNotMatch(heroRule + activeHeroRule, /scale\(/);
+});
