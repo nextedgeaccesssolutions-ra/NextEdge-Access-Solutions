@@ -31,3 +31,8 @@ test("hero slides remain static and fade-only without zoom transforms", () => {
   assert.match(activeHeroRule, /transform:none/);
   assert.doesNotMatch(heroRule + activeHeroRule, /scale\(/);
 });
+
+test("hero slide framing retains wide-screen and mobile breakpoints", () => {
+  assert.match(html, /@media\(min-aspect-ratio:21\/9\)\{\.hero-slide\{background-size:cover;background-position:center 45%\}\}/);
+  assert.match(html, /@media\(max-width:768px\)\{\.hero-slide\{background-size:cover;background-position:center center\}\}/);
+});
