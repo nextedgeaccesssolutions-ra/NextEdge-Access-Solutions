@@ -113,7 +113,7 @@ export function renderHeroSlidesMarkup(slides: HeroCarouselSlide[]): string {
 /** Replace the complete slide wrapper while retaining the fog overlay and hero controls. */
 export function replaceHeroSlidesWrapper(html: string, markup: string): string {
   return html.replace(
-    /<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="neas-fog">)/,
+    /<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="hero-carousel-controls"|<div class="neas-fog">)/,
     `<div class="hero-bg"><div class="hero-slides">${markup}</div></div>`,
   );
 }
