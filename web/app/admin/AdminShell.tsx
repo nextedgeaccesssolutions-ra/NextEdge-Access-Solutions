@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-export type AdminSection =
-  "orders" | "products" | "customers" | "sheet" | "shopee" | "marketplace" | "website" | "analytics" | "hero" | "solar";
+import { useState } from "react";
+import type { AdminSection } from "@/lib/admin-section";
 type Item = {
   id: AdminSection;
   label: string;
@@ -13,39 +12,20 @@ export default function AdminShell({
   counts,
   sections,
   adminName,
+  initialSection,
 }: {
   counts: { awaiting: number; customers: number; products: number };
   adminName: string;
+  initialSection: AdminSection;
   sections: Record<AdminSection, React.ReactNode>;
 }) {
-  const [sec, setSec] = useState<AdminSection>("orders");
-  useEffect(() => {
-    try {
-      const s = new URLSearchParams(location.search).get(
-        "s"
-      ) as AdminSection | null;
-      if (
-        s &&
-        [
-          "orders",
-          "products",
-          "customers",
-          "sheet",
-          "shopee",
-          "marketplace",
-          "website",
-          "analytics",
-          "hero",
-          "solar",
-        ].includes(s)
-      )
-        setSec(s);
-    } catch {}
-  }, []);
+  const [sec, setSec] = useState<AdminSection>(initialSection);
   const go = (s: AdminSection) => {
     setSec(s);
     try {
-      history.replaceState(null, "", "?s=" + s);
+      const url = new URL(window.location.href);
+      url.searchParams.set("s", s);
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch {}
     window.scrollTo({ top: 0 });
   };

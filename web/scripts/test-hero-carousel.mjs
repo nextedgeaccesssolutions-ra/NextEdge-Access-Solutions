@@ -48,6 +48,24 @@ test("saved carousel content takes precedence over the legacy image setting", ()
   assert.equal(getHeroSlides(saved, "https://cdn.example.com/old-hero.webp")[0].image, "/img/hero-power.webp");
 });
 
+test("upgrades the exact legacy default hero copy without overwriting custom slide text", () => {
+  const legacy = {
+    ...DEFAULT_HERO_SLIDES[0],
+    title: "Height is not a limit. It is our expertise.",
+    description: "NextEdge Access Solutions. delivers safe, efficient, and cost-effective rope access services for industrial, commercial, wind energy, and telecom projects across Asia.",
+    label: "IRATA-Certified · Asia Trusted Partner",
+  };
+  const [migrated] = getHeroSlides([legacy]);
+  assert.equal(migrated.title, "Rope Access & Industrial Services Across the Philippines");
+  assert.equal(migrated.description, "Safe, reliable rope access and specialist field support for high-rise buildings, industrial assets, renewable energy, offshore and onshore projects across the Philippines.");
+  assert.equal(migrated.label, legacy.label);
+
+  const custom = { ...legacy, title: "Custom NEAS campaign", description: "Custom campaign description" };
+  const [preserved] = getHeroSlides([custom]);
+  assert.equal(preserved.title, custom.title);
+  assert.equal(preserved.description, custom.description);
+});
+
 test("invalid legacy image URLs retain the built-in default slide", () => {
   assert.equal(getHeroSlides(undefined, "javascript:alert(1)")[0].image, DEFAULT_HERO_SLIDES[0].image);
 });
