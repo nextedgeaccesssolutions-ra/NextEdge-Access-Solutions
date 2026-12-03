@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, DEFAULT_GEO_AEO, type Seo, type Social, type Business, type GeoAeo } from "./settings";
 import { getSettingList } from "./settings";
-import { getHeroSlides, type HeroCarouselSlide } from "./hero-carousel";
+import { getHeroSlides, renderHeroSlidesMarkup, replaceHeroSlidesWrapper, type HeroCarouselSlide } from "./hero-carousel";
 import { getServiceMeta } from "./services";
 import { addAccessibleLabelsToSideSocialAnchors, appendAfterSideSocialAnchor, replaceSideSocialAnchor, safeHttpsUrl, safeImageUrl } from "./html-safety";
 
@@ -48,18 +48,14 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   );
   if (heroSlides.length) {
     const first = heroSlides[0];
-    const markup = heroSlides.map((slide, index) => {
-      const image = index === 0 ? `style="background-image:url(&quot;${esc(slide.image)}&quot;)"` : `data-bg="${esc(slide.image)}"`;
-      return `<div class="hero-slide" data-label="${esc(slide.label)}" data-title="${esc(slide.title)}" data-description="${esc(slide.description)}" data-cta-label="${esc(slide.ctaLabel)}" data-cta-url="${esc(slide.ctaUrl)}" ${image}></div>`;
-    }).join("");
+    const markup = renderHeroSlidesMarkup(heroSlides);
     // Replace the complete hero background wrapper so legacy fallback slides do not remain in the carousel.
-    // The old inner-wrapper regex stopped at the first slide and left stale photos (including Met Mast Towers) behind.
-    html = html.replace(/<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="neas-fog">)/, `<div class="hero-bg"><div class="hero-slides">${markup}</div></div>`);
+    html = replaceHeroSlidesWrapper(html, markup);
     html = html.replace(/<div class="hero-eyebrow">[\s\S]*?<\/div>/, `<div class="hero-eyebrow">${esc(first.label)}</div>`);
     html = html.replace(/<h1 class="hero-title">[\s\S]*?<\/h1>/, `<h1 class="hero-title">${esc(first.title)}</h1>`);
     html = html.replace(/<p class="hero-sub">[\s\S]*?<\/p>/, `<p class="hero-sub">${esc(first.description)}</p>`);
     html = html.replace(/<div class="hero-actions">[\s\S]*?<\/div>/, `<div class="hero-actions"><a href="${esc(first.ctaUrl)}" class="btn btn-primary">${esc(first.ctaLabel)}</a></div>`);
-    const sync = `<script>(function(){var root=document.querySelector(".hero-slides"),slides=root?Array.prototype.slice.call(root.querySelectorAll(".hero-slide")):[],title=document.querySelector(".hero-title"),desc=document.querySelector(".hero-sub"),actions=document.querySelector(".hero-actions"),label=document.querySelector(".hero-eyebrow");if(!slides.length||!title||!desc||!actions)return;function apply(el){title.textContent=el.dataset.title||"";desc.textContent=el.dataset.description||"";if(label)label.textContent=el.dataset.label||"";var link=document.createElement("a");link.className="btn btn-primary";link.href=el.dataset.ctaUrl||"/contact";link.textContent=el.dataset.ctaLabel||"Contact NEAS";actions.replaceChildren(link);}apply(slides[0]);var observer=new MutationObserver(function(){var active=slides.find(function(el){return el.classList.contains("on");});if(active)apply(active);});slides.forEach(function(el){observer.observe(el,{attributes:true,attributeFilter:["class"]});});})();</script>`;
+    const sync = `<script>(function(){var root=document.querySelector(".hero-slides"),slides=root?Array.prototype.slice.call(root.querySelectorAll(".hero-slide")):[],title=document.querySelector(".hero-title"),desc=document.querySelector(".hero-sub"),actions=document.querySelector(".hero-actions"),label=document.querySelector(".hero-eyebrow");if(!slides.length||!title||!desc||!actions)return;var defaultTitle=title.textContent||"",defaultDesc=desc.textContent||"",defaultLabel=label?label.textContent:"",defaultActions=actions.innerHTML;function apply(el){title.textContent=el.dataset.title||"";desc.textContent=el.dataset.description||"";if(label)label.textContent=el.dataset.label||"";var link=document.createElement("a");link.className="btn btn-primary";link.href=el.dataset.ctaUrl||"/contact";link.textContent=el.dataset.ctaLabel||"Contact NEAS";actions.replaceChildren(link);}function syncActive(){var active=slides.find(function(el){return el.classList.contains("on");});slides.forEach(function(el){el.setAttribute("aria-hidden",el===active?"false":"true");});if(active)apply(active);else{title.textContent=defaultTitle;desc.textContent=defaultDesc;if(label)label.textContent=defaultLabel;actions.innerHTML=defaultActions;}}syncActive();var observer=new MutationObserver(syncActive);slides.forEach(function(el){observer.observe(el,{attributes:true,attributeFilter:["class"]});});})();</script>`;
     html = html.replace("</body>", sync + "</body>");
   }
   // Normalize the legacy public contact record to the verified NEAS business details.

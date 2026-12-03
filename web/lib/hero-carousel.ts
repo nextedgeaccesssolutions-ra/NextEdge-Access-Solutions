@@ -11,7 +11,7 @@ export type HeroCarouselSlide = {
 };
 
 export const DEFAULT_HERO_SLIDES: HeroCarouselSlide[] = [
-  { id: "wind-turbines", label: "Wind Energy", title: "Height is not a limit. It is our expertise.", description: "NextEdge Access Solutions delivers safe, efficient access and specialist field support for industrial, commercial and renewable energy projects.", image: "/img/hero-wind.webp", alt: "Wind turbines supported by specialist rope access services", ctaLabel: "Our Services", ctaUrl: "/services", enabled: true },
+  { id: "wind-turbines", label: "Wind Energy", title: "Rope Access & Industrial Services Across the Philippines", description: "Safe, reliable rope access and specialist field support for high-rise buildings, industrial assets, renewable energy, offshore and onshore projects across the Philippines.", image: "/img/hero-wind.webp", alt: "Wind turbines supported by specialist rope access services", ctaLabel: "Our Services", ctaUrl: "/services", enabled: true },
   { id: "offshore-oil-rigs", label: "Offshore & Onshore", title: "Specialist access for demanding environments.", description: "Rope access, inspection and maintenance support for offshore, onshore and industrial assets.", image: "/img/hero-oilrig.webp", alt: "Offshore industrial platform", ctaLabel: "Request a Quote", ctaUrl: "/contact", enabled: true },
   { id: "telecom-towers", label: "Telecom Infrastructure", title: "Reliable teams. Hard-to-reach solutions.", description: "Tower access, installation and maintenance support for telecom and infrastructure projects.", image: "/img/hero-telecom.webp", alt: "Telecommunications tower infrastructure", ctaLabel: "Explore Services", ctaUrl: "/services", enabled: true },
   { id: "met-mast-towers", label: "Wind Measurement", title: "Supporting renewable energy development.", description: "Met mast, Lidar and specialist work-at-height support for wind measurement projects.", image: "/img/hero-metmast.webp", alt: "Meteorological mast used for wind measurement", ctaLabel: "Renewable Services", ctaUrl: "/services/renewable-energy", enabled: true },
@@ -67,15 +67,53 @@ export function sanitizeHeroSlides(value: unknown): HeroCarouselSlide[] | null {
  * from the legacy single-image setting. An explicitly saved carousel always
  * takes precedence; invalid legacy URLs fall back to the built-in NEAS slides.
  */
+const LEGACY_HERO_TITLE = "Height is not a limit. It is our expertise.";
+const LEGACY_HERO_DESCRIPTIONS = new Set([
+  "NextEdge Access Solutions delivers safe, efficient access and specialist field support for industrial, commercial and renewable energy projects.",
+  "NextEdge Access Solutions. delivers safe, efficient, and cost-effective rope access services for industrial, commercial, wind energy, and telecom projects across Asia.",
+]);
+const RECOMMENDED_HERO_TITLE = "Rope Access & Industrial Services Across the Philippines";
+const RECOMMENDED_HERO_DESCRIPTION = "Safe, reliable rope access and specialist field support for high-rise buildings, industrial assets, renewable energy, offshore and onshore projects across the Philippines.";
+
+/** Upgrade the known built-in hero copy without overwriting administrator-authored slide text. */
+function normalizeLegacyHeroCopy(slides: HeroCarouselSlide[]): HeroCarouselSlide[] {
+  return slides.map((slide, index) => index === 0 ? {
+    ...slide,
+    title: slide.title === LEGACY_HERO_TITLE ? RECOMMENDED_HERO_TITLE : slide.title,
+    description: LEGACY_HERO_DESCRIPTIONS.has(slide.description) ? RECOMMENDED_HERO_DESCRIPTION : slide.description,
+  } : slide);
+}
+
 export function getHeroSlides(value: unknown, legacyHeroImage?: unknown): HeroCarouselSlide[] {
   const saved = sanitizeHeroSlides(value);
-  if (saved) return saved;
+  if (saved) return normalizeLegacyHeroCopy(saved);
   if (typeof legacyHeroImage === "string" && legacyHeroImage.trim()) {
     const migrated = sanitizeHeroSlides([
       { ...DEFAULT_HERO_SLIDES[0], image: legacyHeroImage },
       ...DEFAULT_HERO_SLIDES.slice(1),
     ]);
-    if (migrated) return migrated;
+    if (migrated) return normalizeLegacyHeroCopy(migrated);
   }
   return DEFAULT_HERO_SLIDES;
+}
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Render accessible carousel slides; only the first background image is loaded immediately. */
+export function renderHeroSlidesMarkup(slides: HeroCarouselSlide[]): string {
+  return slides.map((slide, index) => {
+    const image = index === 0
+      ? `style="background-image:url(&quot;${escapeHtml(slide.image)}&quot;)"`
+      : `data-bg="${escapeHtml(slide.image)}"`;
+    return `<div class="hero-slide" role="img" aria-label="${escapeHtml(slide.alt)}" aria-hidden="${index === 0 ? "false" : "true"}" data-label="${escapeHtml(slide.label)}" data-title="${escapeHtml(slide.title)}" data-description="${escapeHtml(slide.description)}" data-cta-label="${escapeHtml(slide.ctaLabel)}" data-cta-url="${escapeHtml(slide.ctaUrl)}" ${image}></div>`;
+  }).join("");
+}
+
+/** Replace the complete slide wrapper while retaining the fog overlay and hero controls. */
+export function replaceHeroSlidesWrapper(html: string, markup: string): string {
+  return html.replace(
+    /<div class="hero-bg"><div class="hero-slides">[\s\S]*?<\/div><\/div>(?=<div class="neas-fog">)/,
+    `<div class="hero-bg"><div class="hero-slides">${markup}</div></div>`,
+  );
 }

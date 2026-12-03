@@ -38,6 +38,12 @@ const nextConfig = {
   turbopack: { root: workspaceRoot },
   outputFileTracingIncludes: { "/": ["./site/**/*"] },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Preserve the legacy Shopify collection URL and its existing backlinks.
+      { source: "/collections/all", destination: "/store", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

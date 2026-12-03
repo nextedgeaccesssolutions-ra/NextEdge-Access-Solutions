@@ -28,13 +28,20 @@ import {
 import { getWebsiteCatalogSyncStatus } from "@/lib/sheet-writeback";
 import { getHeroSlides, type HeroCarouselSlide } from "@/lib/hero-carousel";
 import { getManagedServicePage } from "@/lib/managed-service-pages";
+import { parseAdminSection } from "@/lib/admin-section";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Admin Panel — NEAS",
   robots: { index: false, follow: false },
 };
 
-export default async function Admin() {
+export default async function Admin({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const { s } = await searchParams;
+  const initialSection = parseAdminSection(s);
   const user = await getUser();
   if (!user) redirect("/admin/login");
   if (user.role !== "admin")
@@ -115,6 +122,7 @@ export default async function Admin() {
   return (
     <AdminShell
       adminName={user.name}
+      initialSection={initialSection}
       counts={{ awaiting, customers: customers.length, products: products.length }}
       sections={{
         orders: AC("orders"),
