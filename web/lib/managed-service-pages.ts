@@ -1,5 +1,5 @@
 import { getSetting } from "./settings";
-import { getServicePage, type ServicePage } from "./service-pages";
+import { getServicePage, normalizeLegacyServicePageMetadata, type ServicePage } from "./service-pages";
 
 const SETTING_KEY = "service_page_solar_energy_industrial";
 
@@ -8,7 +8,7 @@ export async function getManagedServicePage(id: string): Promise<ServicePage | n
   const base = getServicePage(id);
   if (!base || id !== "solar-energy-industrial") return base;
   const saved = await getSetting<Partial<ServicePage>>(SETTING_KEY, {});
-  return {
+  return normalizeLegacyServicePageMetadata({
     ...base,
     ...saved,
     id: base.id,
@@ -17,5 +17,5 @@ export async function getManagedServicePage(id: string): Promise<ServicePage | n
     experience: Array.isArray(saved.experience) ? saved.experience : base.experience,
     faqs: Array.isArray(saved.faqs) ? saved.faqs : base.faqs,
     enquiryLabel: base.enquiryLabel,
-  };
+  });
 }

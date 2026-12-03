@@ -7,9 +7,10 @@
  * search engines and quoted by AI search, so an invented claim spreads.
  *
  * The ids match SERVICE_META in lib/services.ts, so homepage share links
- * (/?service=<id>) and these pages describe the same six services.
+ * (/?service=<id>) and these pages describe the same service catalogue.
  */
 import { SERVICE_META } from "./services";
+import { normalizeLegacySolarServiceMetadata } from "./service-page-seo-normalization";
 
 export type ServicePage = {
   id: string;
@@ -42,10 +43,10 @@ const PRICING_ANSWER =
 export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "rope-access",
-    title: "Rope Access & Facade Services Philippines | IRATA Certified | NEAS",
+    title: "Rope Access & Facade Services Philippines | NEAS",
     h1: "Rope Access & Facade Services in the Philippines",
     metaDescription:
-      "IRATA-certified rope access for high-rise facades: window cleaning, resealing, glass and ACP installation, leak testing, repainting and facade audits. Get a quote.",
+      "IRATA rope access for high-rise facade cleaning, inspection, resealing, AAMA leak testing, glass and ACP works, repainting and anchor systems.",
     eyebrow: "IRATA No. 2/2322 · Facade & building works at height",
     intro:
       "Rope access lets IRATA-certified technicians reach any part of a building facade without scaffolding, gondolas or cranes. Work starts faster, costs less to set up, and causes little disruption to the people using the building.",
@@ -93,9 +94,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "wind-turbine",
     title: "Wind Turbine Blade Inspection & Repair Philippines | NEAS",
-    h1: "Wind Turbine Blade Inspection, Repair & Maintenance",
+    h1: "Wind Turbine Blade Inspection, Repair & Maintenance in the Philippines",
     metaDescription:
-      "Rope access wind turbine services in the Philippines: blade inspection and repair, nacelle and blade cleaning, repainting, Gurney flap, lifeline and Lidar. Request a quote.",
+      "Rope access wind turbine blade inspection, repair, cleaning, repainting, Gurney flap installation, lifelines and LiDAR support for Philippine wind projects.",
     eyebrow: "Onshore wind · Rope access blade services",
     intro:
       "NEAS reaches turbine blades and towers by rope access, so inspection and repair can go ahead without large cranes or blade removal. That means less downtime for the turbine and a lower cost per intervention.",
@@ -138,9 +139,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "metmast-telecom",
     title: "Met Mast & Telecom Tower Services Philippines | NEAS",
-    h1: "Met Mast and Telecom Tower Services",
+    h1: "Met Mast and Telecom Tower Services in the Philippines",
     metaDescription:
-      "Met mast erection, Lidar supply and installation, telecom tower civil works, antenna installation, commissioning and maintenance across the Philippines. Get a quote.",
+      "Met mast erection, LiDAR supply and installation, telecom tower civil works, antenna installation, commissioning and maintenance in the Philippines.",
     eyebrow: "Wind measurement & telecom infrastructure",
     intro:
       "From civil works to the last antenna, NEAS erects, equips and maintains met masts and telecom towers, and its rope access teams handle the work at height safely.",
@@ -180,10 +181,10 @@ export const SERVICE_PAGES: ServicePage[] = [
   },
   {
     id: "ndt-inspection",
-    title: "NDT & Industrial Inspection by Rope Access Philippines | NEAS",
-    h1: "NDT and Industrial Inspection by Rope Access",
+    title: "NDT & Industrial Inspection Philippines | NEAS",
+    h1: "NDT and Industrial Inspection by Rope Access in the Philippines",
     metaDescription:
-      "Non-destructive testing, welding inspection, third-party and drone inspection by rope access for offshore, onshore and industrial assets. Request a quotation.",
+      "NDT and welding inspection, third-party and drone inspection, plus rope access for offshore, onshore, power plant and industrial assets in the Philippines.",
     eyebrow: "Offshore · Onshore · Industrial assets",
     intro:
       "Combining NDT expertise with rope access lets NEAS inspect hard-to-reach parts of plants, tanks, structures and offshore assets without the cost and delay of scaffolding.",
@@ -219,10 +220,10 @@ export const SERVICE_PAGES: ServicePage[] = [
   },
   {
     id: "coatings",
-    title: "Industrial Blasting, Painting & Coatings at Height | NEAS",
-    h1: "Blasting, Painting and Protective Coatings at Height",
+    title: "Industrial Blasting & Painting Philippines | NEAS",
+    h1: "Industrial Blasting, Painting & Protective Coatings in the Philippines",
     metaDescription:
-      "Surface preparation, blasting, protective coatings, repainting and waterproofing for industrial structures, offshore platforms and buildings, by rope access. Get a quote.",
+      "Rope-access blasting, surface preparation, protective coatings, industrial painting, waterproofing and concrete repair for facilities across the Philippines.",
     eyebrow: "Surface preparation · Protective coatings",
     intro:
       "NEAS prepares and coats structures that are hard to reach, from industrial plant and offshore platforms to building exteriors, using rope access instead of full scaffolding.",
@@ -257,10 +258,10 @@ export const SERVICE_PAGES: ServicePage[] = [
   },
   {
     id: "training",
-    title: "IRATA Rope Access & Work at Height Training Philippines | NEAS",
-    h1: "Rope Access and Work-at-Height Training",
+    title: "Rope Access & Work-at-Height Training Philippines | NEAS",
+    h1: "Rope Access and Work-at-Height Training in the Philippines",
     metaDescription:
-      "Rope access training (IRATA/SPRAT levels 1–3), work at height, rope rescue, PPE inspection, met mast and telecom tower training, plus certified PPE supply. Enquire now.",
+      "Rope access, work-at-height, rescue and PPE inspection training enquiries, plus consultancy and height-safety equipment. Confirm course approvals with NEAS.",
     eyebrow: "Training · Consultancy · Certified PPE",
     intro:
       "NEAS trains and equips teams to work at height safely, with courses taught by working rope access technicians and certified PPE from leading brands.",
@@ -311,10 +312,10 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "renewable-energy",
     image: SERVICE_META["wind-turbine"].image,
-    title: "Renewable Energy Project Services Philippines | NEAS",
+    title: "Renewable Energy Project Support Philippines | NEAS",
     h1: "Renewable Energy Project Support in the Philippines",
     metaDescription:
-      "NEAS supports wind energy projects with turbine blade inspection and repair, met mast erection, Lidar installation and specialist work-at-height services. Enquire now.",
+      "Wind turbine access, blade inspection and repair, met mast erection and LiDAR installation support for renewable energy projects across the Philippines.",
     eyebrow: "Renewable energy · Wind measurement · Field services",
     intro:
       "NEAS supports renewable energy projects through specialist wind turbine, met mast and Lidar services. Our teams provide field support for wind measurement infrastructure and work at height across the project lifecycle.",
@@ -358,10 +359,10 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "offshore-onshore",
     image: SERVICE_META["ndt-inspection"].image,
-    title: "Offshore & Onshore Industrial Services Philippines | NEAS",
-    h1: "Offshore and Onshore Industrial Services",
+    title: "Offshore & Onshore Rope Access Services Philippines | NEAS",
+    h1: "Offshore and Onshore Rope Access & Industrial Services",
     metaDescription:
-      "NEAS provides rope access, NDT and inspection, protective coatings, maintenance and standby rescue support for offshore, onshore and industrial assets.",
+      "Rope access, NDT, welding inspection, protective coatings, maintenance, lifting and standby rescue support for offshore, onshore and industrial facilities.",
     eyebrow: "Offshore · Onshore · Power and industrial assets",
     intro:
       "NEAS combines specialist rope access with industrial inspection, maintenance and protective coating capabilities for hard-to-reach assets. Services can be scoped for offshore and onshore facilities, power plants and industrial sites.",
@@ -405,9 +406,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     id: "solar-energy-industrial",
     image: "/img/hero-power.webp",
-    title: "Solar Energy & Industrial Services Philippines | NEAS",
-    h1: "Solar Energy & Industrial Services",
-    metaDescription: "NEAS supports solar energy and industrial projects in the Philippines with specialist access, project support, inspection, maintenance and industrial services.",
+    title: "Solar Energy Project Support Philippines | NEAS",
+    h1: "Solar Energy & Industrial Services in the Philippines",
+    metaDescription: "Specialist access, solar site inspection and cleaning support, structural assessment and industrial maintenance for Philippine solar EPC and O&M projects.",
     eyebrow: "Solar PV · Renewable Energy · Industrial Support",
     intro: "NEAS provides specialist access and industrial field support for solar energy and power infrastructure projects. We work with project owners, EPC contractors and operations teams to scope practical support for site access, inspection, maintenance and industrial work packages.",
     scope: [
@@ -457,6 +458,13 @@ export const SERVICE_PAGES: ServicePage[] = [
     enquiryLabel: "Solar Energy & Industrial Services",
   },
 ];
+
+/** Normalize known legacy solar metadata against the current source-controlled defaults. */
+export function normalizeLegacyServicePageMetadata(page: ServicePage): ServicePage {
+  if (page.id !== "solar-energy-industrial") return page;
+  const defaults = SERVICE_PAGES.find(item => item.id === page.id);
+  return defaults ? normalizeLegacySolarServiceMetadata(page, defaults) : page;
+}
 
 export function getServicePage(id: string): ServicePage | null {
   return SERVICE_PAGES.find(p => p.id === id) ?? null;

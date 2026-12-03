@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { normalizeLegacySeoSettings } from "./seo-normalization";
 
 export type Seo = {
   title: string; description: string; keywords: string; ogImage: string; canonical: string;
@@ -33,9 +34,9 @@ export const DEFAULT_GEO_AEO: GeoAeo = {
 };
 
 export const DEFAULT_SEO: Seo = {
-  title: "NEAS — IRATA Rope Access & Height Safety, Philippines",
-  description: "Rope access, NDT inspection, façade, telecom, met mast and wind turbine services, plus PPE supply. Supporting industrial and renewable-energy projects across the Philippines.",
-  keywords: "rope access Philippines, IRATA rope access, NDT inspection Philippines, facade cleaning, wind turbine blade repair, met mast installation, telecom tower maintenance, PPE supplier, NEAS",
+  title: "Rope Access & Industrial Services Philippines | NEAS",
+  description: "NEAS delivers rope access, facade, NDT inspection, wind turbine, met mast and telecom services for industrial projects across the Philippines. Request a quote.",
+  keywords: "rope access services Philippines, industrial rope access, facade maintenance Philippines, NDT inspection Philippines, wind turbine blade inspection, met mast services, telecom tower maintenance, offshore rope access, height safety PPE, NEAS",
   ogImage: "/img/hero-city.jpg", canonical: "https://www.nextedge-access-solutions.com/",
   googleVerification: "", bingVerification: "", gaMeasurementId: "", robotsIndex: true,
 };
@@ -60,6 +61,7 @@ export async function getSetting<T extends object>(key: string, fallback: T): Pr
     const v = JSON.parse(rows[0].value);
     if (!v || typeof v !== "object") return fallback;
     const merged = { ...fallback, ...v } as T;
+    if (key === "seo") return normalizeLegacySeoSettings(merged as unknown as Seo, DEFAULT_SEO) as unknown as T;
     if (key === "business") {
       const business = merged as unknown as Business;
       business.street = "B 15 Lot 6, Marilao Grand Villas, Barangay Loma de Gato";
