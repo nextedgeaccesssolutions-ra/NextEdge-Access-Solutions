@@ -9,6 +9,7 @@ import Admin from "./pages/Admin";
 import StoreBooking from "./pages/StoreBooking";
 import CmsPage from "./pages/CmsPage";
 import GitHubConnector from "./pages/GitHubConnector";
+import LocalSeoGrid from "./pages/LocalSeoGrid";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/about"><Redirect to="/#about" /></Route>
       <Route path="/admin" component={Admin} />
       <Route path="/github-connector" component={GitHubConnector} />
+      <Route path="/local-seo-grid" component={LocalSeoGrid} />
       <Route path="/page/:slug" component={CmsPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
