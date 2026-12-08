@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "@/lib/bcrypt";
 import { sql } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { bad, ok } from "@/lib/http";
