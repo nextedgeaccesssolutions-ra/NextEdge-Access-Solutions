@@ -19,6 +19,7 @@ import {
   DEFAULT_BRAND, cleanUrl, inWs, brandKey, memberLimit, type Brand, type MkStatus, type MkRole, type MkUser,
 } from "@/lib/marketing";
 import { DEFAULT_STORE_PROMO, type StorePromoSettings } from "@/lib/store-marketing";
+import { isProduction } from "@/lib/is-production";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -302,7 +303,7 @@ export async function POST(req: Request) {
           platforms.push(platform);
         }
       }
-      if (!!x.enabled && process.env.VERCEL_ENV !== "production") return bad("Store autopilot can be enabled only after the Production release. Staging cannot activate real social publishing.", 403);
+      if (!!x.enabled && !isProduction()) return bad("Store autopilot can be enabled only after the Production release. Staging cannot activate real social publishing.", 403);
       if (!!x.enabled && !platforms.length) return bad("Select at least one supported social platform before enabling store autopilot.");
       const value: StorePromoSettings = {
         enabled: !!x.enabled,
@@ -351,7 +352,7 @@ export async function POST(req: Request) {
       return ok({ authorized: true });
     }
     case "publishNow": {
-      if (process.env.VERCEL_ENV !== "production") return bad("Real social publishing is disabled in staging and Preview deployments. Test the composer here; enable live publishing only after Production release.", 403);
+      if (!isProduction()) return bad("Real social publishing is disabled in staging and Preview deployments. Test the composer here; enable live publishing only after Production release.", 403);
       if (!need("manager")) return deny();
       const r = await publishPost(Number(b.id), u.id, originOf(req));
       return "error" in r ? bad(r.error) : ok(r);

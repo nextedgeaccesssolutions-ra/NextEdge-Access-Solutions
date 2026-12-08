@@ -7,6 +7,8 @@
   "workers_dev": true,
   // Keep dashboard-managed variables and secrets (DATABASE_URL, GOOGLE_*, SESSION_SECRET).
   "keep_vars": true,
+  // Marks the live site for lib/is-production.ts (enables scheduled jobs and live publishing).
+  "vars": { "NEAS_ENV": "production" },
   "observability": { "enabled": true },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
 }

@@ -1,0 +1,38 @@
+name: Scheduled jobs (Cloudflare)
+
+# Replaces the Vercel crons in web/vercel.json, which stopped running when the
+# site moved to Cloudflare Workers. Same schedules (UTC).
+on:
+  schedule:
+    - cron: "0 12 * * *"   # /api/cron/publish
+    - cron: "0 1 * * *"    # /api/cron/aiw-scheduler
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run"
+        type: choice
+        options: [publish, aiw-scheduler]
+        default: publish
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call cron endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SCHEDULE: ${{ github.event.schedule }}
+          JOB: ${{ inputs.job }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET repository secret is not set"; exit 1; fi
+          if [ -z "$JOB" ]; then
+            if [ "$SCHEDULE" = "0 1 * * *" ]; then JOB=aiw-scheduler; else JOB=publish; fi
+          fi
+          url="https://www.nextedge-access-solutions.com/api/cron/$JOB"
+          code=$(curl -sS -o body.txt -w '%{http_code}' -X POST -H "Authorization: Bearer $CRON_SECRET" "$url")
+          echo "HTTP $code"; head -c 2000 body.txt; echo
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
