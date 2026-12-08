@@ -1,11 +1,13 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "@/lib/bcrypt";
 import { sql } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { hasStrongSessionSecret } from "@/lib/session-key";
 import { bad, ok, str } from "@/lib/http";
 import { rateLimitRequest } from "@/lib/rate-limit";
 
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
+// Precomputed so no hashing runs at module load (costly CPU on Workers, and it
+// crashed the route before the random source was set).
+const DUMMY_HASH = "$2b$12$kAEM60H.BPct8Dz11XMvIefAa8EhpGH3KBAxhfTe9UJ9hYMAqbUBS";
 
 export async function POST(req: Request) {
   const limited = rateLimitRequest(req, "auth-login", 10, 15 * 60_000);
