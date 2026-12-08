@@ -10,6 +10,7 @@ import { rateLimitRequest } from "@/lib/rate-limit";
 import { autoSyncSheet } from "@/lib/sheet-source";
 import { autoSyncWebsiteCatalog } from "@/lib/sheet-writeback";
 import { createDailyStorePosts, type StoreDailyPostsResult } from "@/lib/store-marketing";
+import { isProduction } from "@/lib/is-production";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -26,7 +27,7 @@ async function run(req: Request) {
   const expected = cronToken();
   if (!expected) return bad("Scheduled publishing is not configured.", 503);
   if (!given || !same(given, expected)) return bad("Not authorized.", 401);
-  if (process.env.VERCEL_ENV !== "production") return bad("Scheduled social publishing is disabled outside Production.", 403);
+  if (!isProduction()) return bad("Scheduled social publishing is disabled outside Production.", 403);
   await loadConfig().catch(() => {});
   const origin = originOf(req);
   const sheetPromise = autoSyncSheet().catch((e) => ({ error: String(e) }));

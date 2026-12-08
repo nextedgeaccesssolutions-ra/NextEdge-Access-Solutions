@@ -3,6 +3,7 @@ import { ok, bad } from "@/lib/http";
 import { cronToken } from "@/lib/cron-token";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { aiwSupabase, aiwAudit, aiwNextRunAt, type AiwRow } from "@/lib/aiw-supabase";
+import { isProduction } from "@/lib/is-production";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -29,7 +30,7 @@ async function run(req: Request) {
   if (!given || !same(given, expected)) return bad("Not authorized.", 401);
   // Production-only, so a preview deployment can never queue work into the
   // live workforce tables while a change is still under review.
-  if (process.env.VERCEL_ENV !== "production") return bad("The AI Workforce scheduler is disabled outside Production.", 403);
+  if (!isProduction()) return bad("The AI Workforce scheduler is disabled outside Production.", 403);
 
   const startedAt = new Date();
   const results: { schedule: string; name: string; outcome: string; detail?: string; taskId?: string }[] = [];
