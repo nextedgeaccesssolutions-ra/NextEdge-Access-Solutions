@@ -1,17 +1,44 @@
 import postgres from "postgres";
 
-const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
-const g = globalThis as unknown as { __neasSql?: ReturnType<typeof postgres> };
-const usesNeonTransactionPooler = /-pooler\./i.test(url);
-export const sql = g.__neasSql ?? postgres(url, {
-  ssl: /localhost|127\.0\.0\.1|host=\/tmp/.test(url) ? false : "require",
-  // Neon uses PgBouncer in transaction mode. Disable named prepared statements
-  // for pooled connections so server-side statement names cannot collide
-  // when PgBouncer assigns a different backend session to a later transaction.
-  prepare: !usesNeonTransactionPooler,
-  max: 5, idle_timeout: 20,
-});
-if (process.env.NODE_ENV !== "production") g.__neasSql = sql;
+type Sql = ReturnType<typeof postgres>;
+const g = globalThis as unknown as { __neasSql?: Sql };
+
+/** Reads DATABASE_URL when the first query runs, not when this module loads.
+ *  On Cloudflare Workers the env is only populated per request; a module-scope
+ *  read saw "" and postgres fell back to localhost, which Workers refuses
+ *  ("cannot connect to the specified address"). */
+export function databaseUrl(): string {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+}
+
+function createSql(): Sql {
+  const url = databaseUrl();
+  const usesNeonTransactionPooler = /-pooler\./i.test(url);
+  return postgres(url, {
+    ssl: /localhost|127\.0\.0\.1|host=\/tmp/.test(url) ? false : "require",
+    // Neon uses PgBouncer in transaction mode. Disable named prepared statements
+    // for pooled connections so server-side statement names cannot collide
+    // when PgBouncer assigns a different backend session to a later transaction.
+    prepare: !usesNeonTransactionPooler,
+    max: 5, idle_timeout: 20,
+  });
+}
+
+let instance: Sql | undefined;
+function client(): Sql {
+  instance ??= g.__neasSql ?? createSql();
+  if (process.env.NODE_ENV !== "production") g.__neasSql = instance;
+  return instance;
+}
+
+/** Lazily created postgres client with the same call and property API as `postgres()`. */
+export const sql = new Proxy(function lazySql() {} as unknown as Sql, {
+  apply: (_target, _thisArg, args) => Reflect.apply(client() as unknown as (...a: unknown[]) => unknown, client(), args),
+  get: (_target, prop) => {
+    const value = Reflect.get(client(), prop);
+    return typeof value === "function" ? value.bind(client()) : value;
+  },
+}) as Sql;
 
 export type Product = { id: string; category: string; code: string; name: string; dealer_price: number; price_override: number | null; active: boolean; price: number; image: string; description: string; features: string; specs_url: string;
   /** What the Google Sheet last supplied, shown as the placeholder when an override is cleared. */
