@@ -231,7 +231,7 @@ export async function POST(req: Request) {
       const rating = qualify({ name: groupName, description, industry, region, members, activity });
       const saved = await sql`insert into aiw_facebook_groups
         (group_name,group_url,normalized_url,industry,region,description,member_count,activity,qualification_score,priority,qualification_reasons,created_by)
-        values(${groupName},${groupUrl},${normalizedUrl},${industry},${region},${description},${members},${activity},${rating.score},${rating.priority},${sql.array(rating.reasons)},${user.id})
+        values(${groupName},${groupUrl},${normalizedUrl},${industry},${region},${description},${members},${activity},${rating.score},${rating.priority},${rating.reasons}::text[],${user.id})
         on conflict(normalized_url) do nothing returning id`;
       if (!saved.length) return json({ error: "This group URL already exists in the NEAS acquisition CRM. Existing record was left unchanged." }, 409);
       await sql`insert into aiw_workflow_runs(workflow,status,summary,actor_id)
@@ -244,7 +244,7 @@ export async function POST(req: Request) {
       const decision = clean(body.decision, 20);
       if (!ids.length || !["approved", "rejected"].includes(decision)) return json({ error: "Select groups and choose approve or reject." }, 400);
       const updated = await sql`update aiw_facebook_groups set approval_status=${decision}, reviewed_by=${user.id}, reviewed_at=now(), updated_at=now()
-        where id = any(${sql.array(ids)}::bigint[]) and approval_status='pending'
+        where id = any(${ids}::bigint[]) and approval_status='pending'
         returning id, group_name`;
       if (!updated.length) return json({ error: "No selected groups were pending review." }, 409);
       let aiwTask: { id: string; runtimeStatus: string } | null = null;
@@ -252,7 +252,7 @@ export async function POST(req: Request) {
       if (decision === "approved") {
         try {
           aiwTask = await createWorkforceTask(updated.map((row) => Number(row.id)), user.id);
-          await sql`update aiw_facebook_groups set aiw_task_id=${aiwTask.id}::uuid where id=any(${sql.array(updated.map((row) => Number(row.id)))}::bigint[])`;
+          await sql`update aiw_facebook_groups set aiw_task_id=${aiwTask.id}::uuid where id=any(${updated.map((row) => Number(row.id))}::bigint[])`;
         } catch (error) {
           aiwWarning = error instanceof Error ? error.message : "AI Workforce task could not be created.";
         }
