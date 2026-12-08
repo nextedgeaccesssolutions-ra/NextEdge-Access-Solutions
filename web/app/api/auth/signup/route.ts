@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "@/lib/bcrypt";
 import { sql } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { hasStrongSessionSecret } from "@/lib/session-key";

@@ -28,7 +28,8 @@
     "test:homepage-carousel": "node --experimental-strip-types --test scripts/test-homepage-carousel.mjs",
     "test:solar-service": "node --experimental-strip-types --test scripts/test-solar-service.mjs",
     "test:service-page-validation": "node --experimental-strip-types --test scripts/test-service-page-validation.mjs",
-    "test:homepage-renderer": "node --experimental-strip-types --test scripts/test-homepage-renderer.mjs"
+    "test:homepage-renderer": "node --experimental-strip-types --test scripts/test-homepage-renderer.mjs",
+    "test:no-sql-array": "node --test scripts/test-no-sql-array.mjs"
   },
   "dependencies": {
     "@vercel/speed-insights": "^2.1.1",

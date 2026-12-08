@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import bcrypt from "bcryptjs";
+import bcrypt from "@/lib/bcrypt";
 import { sql } from "./db";
 import { publicOrigin } from "./origin";
 
