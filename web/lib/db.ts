@@ -1,44 +1,115 @@
-import postgres from "postgres";
+import { neon, Pool } from "@neondatabase/serverless";
 
-type Sql = ReturnType<typeof postgres>;
-const g = globalThis as unknown as { __neasSql?: Sql };
+/**
+ * Database access for the NEAS site, on the Neon serverless driver.
+ *
+ * Why not `postgres` (postgres.js): it opens a raw TCP connection and runs the
+ * SCRAM-SHA-256 handshake in JavaScript on every cold request. On the Cloudflare
+ * Workers free plan (~10 ms CPU per request) that alone exceeded the limit, so
+ * every page or API route that touched the database failed with
+ * "Worker exceeded CPU time limit". Neon's driver sends ordinary queries over
+ * HTTPS (no handshake in the Worker) and uses a WebSocket pool only for the few
+ * interactive transactions.
+ *
+ * The exported `sql` keeps the subset of the postgres.js API this app uses, so
+ * call sites are unchanged:
+ *   sql`select ... where id = ${id}`         parameterised query -> rows (with .count)
+ *   sql`... in ${sql(list)}`                 list helper -> ($1, $2, ...)
+ *   sql`... and ${sql`ws = ${ws}`}`          nested fragments
+ *   sql.unsafe(text)                          raw statement
+ *   sql.begin(async (tx) => { await tx`...` }) interactive transaction
+ */
 
-/** Reads DATABASE_URL when the first query runs, not when this module loads.
- *  On Cloudflare Workers the env is only populated per request; a module-scope
- *  read saw "" and postgres fell back to localhost, which Workers refuses
- *  ("cannot connect to the specified address"). */
+export type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- rows are untyped, as with postgres.js
+export type RowList = Row[] & { count: number };
+
+/** Reads DATABASE_URL when a query runs, not when this module loads: on
+ *  Cloudflare Workers the env is only populated per request. */
 export function databaseUrl(): string {
   return process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 }
 
-function createSql(): Sql {
+class List { constructor(readonly items: readonly unknown[]) {} }
+
+type Runner = (text: string, params: unknown[]) => Promise<{ rows: Row[]; rowCount: number | null }>;
+
+/** A built query: awaitable (runs it) and embeddable as a fragment in another query. */
+export class Query implements PromiseLike<RowList> {
+  constructor(readonly strings: readonly string[], readonly values: readonly unknown[], private readonly run: Runner) {}
+
+  compile(params: unknown[] = []): string {
+    let text = this.strings[0];
+    this.values.forEach((value, i) => {
+      if (value instanceof Query) text += value.compile(params);
+      else if (value instanceof List) {
+        if (value.items.length === 0) text += "(null)"; // `in (null)` matches nothing, like an empty list
+        else text += "(" + value.items.map((item) => { params.push(item); return "$" + params.length; }).join(", ") + ")";
+      } else { params.push(value === undefined ? null : value); text += "$" + params.length; }
+      text += this.strings[i + 1];
+    });
+    return text;
+  }
+
+  private exec(): Promise<RowList> {
+    const params: unknown[] = [];
+    const text = this.compile(params);
+    return this.run(text, params).then(({ rows, rowCount }) => Object.assign(rows, { count: rowCount ?? rows.length }));
+  }
+
+  then<A = RowList, B = never>(ok?: ((v: RowList) => A | PromiseLike<A>) | null, fail?: ((e: unknown) => B | PromiseLike<B>) | null): Promise<A | B> {
+    return this.exec().then(ok, fail);
+  }
+  catch<B = never>(fail?: ((e: unknown) => B | PromiseLike<B>) | null): Promise<RowList | B> { return this.exec().catch(fail); }
+}
+
+export type Tag = {
+  (strings: TemplateStringsArray, ...values: unknown[]): Query;
+  (list: readonly unknown[]): List;
+};
+export type Sql = Tag & {
+  unsafe(text: string, params?: unknown[]): Promise<RowList>;
+  begin<T>(fn: (tx: Tag) => Promise<T>): Promise<T>;
+};
+
+function makeTag(run: Runner): Tag {
+  return ((first: TemplateStringsArray | readonly unknown[], ...values: unknown[]) =>
+    "raw" in first ? new Query(first, values, run) : new List(first)) as Tag;
+}
+
+const httpRun: Runner = async (text, params) => {
   const url = databaseUrl();
-  const usesNeonTransactionPooler = /-pooler\./i.test(url);
-  return postgres(url, {
-    ssl: /localhost|127\.0\.0\.1|host=\/tmp/.test(url) ? false : "require",
-    // Neon uses PgBouncer in transaction mode. Disable named prepared statements
-    // for pooled connections so server-side statement names cannot collide
-    // when PgBouncer assigns a different backend session to a later transaction.
-    prepare: !usesNeonTransactionPooler,
-    max: 5, idle_timeout: 20,
-  });
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const result = await neon(url, { fullResults: true }).query(text, params);
+  return { rows: result.rows as Row[], rowCount: result.rowCount };
+};
+
+async function begin<T>(fn: (tx: Tag) => Promise<T>): Promise<T> {
+  // A pool per transaction: Workers cannot keep sockets between requests.
+  const pool = new Pool({ connectionString: databaseUrl() });
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    const tx = makeTag(async (text, params) => {
+      const r = await client.query(text, params);
+      return { rows: r.rows as Row[], rowCount: r.rowCount };
+    });
+    const out = await fn(tx);
+    await client.query("commit");
+    return out;
+  } catch (error) {
+    await client.query("rollback").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+    await pool.end().catch(() => {});
+  }
 }
 
-let instance: Sql | undefined;
-function client(): Sql {
-  instance ??= g.__neasSql ?? createSql();
-  if (process.env.NODE_ENV !== "production") g.__neasSql = instance;
-  return instance;
-}
-
-/** Lazily created postgres client with the same call and property API as `postgres()`. */
-export const sql = new Proxy(function lazySql() {} as unknown as Sql, {
-  apply: (_target, _thisArg, args) => Reflect.apply(client() as unknown as (...a: unknown[]) => unknown, client(), args),
-  get: (_target, prop) => {
-    const value = Reflect.get(client(), prop);
-    return typeof value === "function" ? value.bind(client()) : value;
-  },
-}) as Sql;
+export const sql: Sql = Object.assign(makeTag(httpRun), {
+  unsafe: (text: string, params: unknown[] = []) =>
+    httpRun(text, params).then(({ rows, rowCount }) => Object.assign(rows, { count: rowCount ?? rows.length })),
+  begin,
+});
 
 export type Product = { id: string; category: string; code: string; name: string; dealer_price: number; price_override: number | null; active: boolean; price: number; image: string; description: string; features: string; specs_url: string;
   /** What the Google Sheet last supplied, shown as the placeholder when an override is cleared. */
