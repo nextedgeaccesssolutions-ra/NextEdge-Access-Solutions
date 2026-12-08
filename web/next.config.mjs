@@ -6,7 +6,11 @@ import { fileURLToPath } from "node:url";
 // The Next.js app lives in web/ inside a repository with a separate root pnpm
 // workspace. Pin Turbopack to that repository root so lockfile discovery cannot
 // silently choose a different workspace when npm installs the web app.
-const workspaceRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+// The Cloudflare (OpenNext) build sets NEAS_OPENNEXT=1: OpenNext treats web/ (which
+// has its own package-lock.json) as the project root, so tracing must stay inside web/.
+const workspaceRoot = process.env.NEAS_OPENNEXT === "1"
+  ? path.resolve(fileURLToPath(new URL(".", import.meta.url)))
+  : path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 /** Content-Security-Policy, shipped in Report-Only first.
  *
@@ -42,6 +46,9 @@ const nextConfig = {
     return [
       // Preserve the legacy Shopify collection URL and its existing backlinks.
       { source: "/collections/all", destination: "/store", permanent: true },
+      // Legacy home.html URL (was handled by proxy.ts; a config redirect avoids
+      // Node.js middleware, which OpenNext on Cloudflare does not support well).
+      { source: "/home.html", destination: "/", permanent: true },
     ];
   },
   async headers() {

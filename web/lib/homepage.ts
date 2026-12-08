@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { HOME_HTML, COOKIE_CONSENT_HTML } from "./site-html.generated";
 import { getSetting, DEFAULT_SEO, DEFAULT_SOCIAL, DEFAULT_BUSINESS, DEFAULT_GEO_AEO, type Seo, type Social, type Business, type GeoAeo } from "./settings";
 import { getSettingList } from "./settings";
 import { getHeroSlides, renderHeroSlidesMarkup, replaceHeroSlidesWrapper, type HeroCarouselSlide } from "./hero-carousel";
@@ -7,7 +6,6 @@ import { getServiceMeta } from "./services";
 import { addAccessibleLabelsToSideSocialAnchors, appendAfterSideSocialAnchor, replaceSideSocialAnchor, safeHttpsUrl, safeImageUrl } from "./html-safety";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-let cached: string | null = null;
 
 /**
  * Renders the static homepage with SEO tags injected.
@@ -19,8 +17,7 @@ let cached: string | null = null;
  * pointing at the homepage: these are the same page, not six new ones.
  */
 export async function renderHomepage(serviceId?: string | null): Promise<string> {
-  cached ??= await readFile(path.join(process.cwd(), "site", "home.html"), "utf8");
-  let html = cached;
+  let html = HOME_HTML;
   // The static homepage is served through a route handler; declare Philippine English explicitly.
   html = html.replace(/<html(?:\s[^>]*)?>/i, '<html lang="en-PH">');
   const [seo, social, biz, sitePhotos, heroSlidesStored, geoAeo] = await Promise.all([
@@ -105,7 +102,7 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   html = html.replace(/<title>[\s\S]*?<\/title>\s*/, "").replace(/<meta name="description"[^>]*>\s*/, "");
   html = html.replace("</head>", head + "\n</head>");
   // The static homepage bypasses the React layout, so inject its consent interface here.
-  const cookieConsent = await readFile(path.join(process.cwd(), "site", "cookie-consent.html"), "utf8");
+  const cookieConsent = COOKIE_CONSENT_HTML;
   // The placeholders are always substituted, including with "" - left in place they would
   // read as a truthy host and produce a request to a literal __NEAS_RYBBIT_HOST__.
   html = html.replace("</body>", cookieConsent
