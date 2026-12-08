@@ -3,6 +3,9 @@
   "name": "nextedge-access-solutions",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
+  // Keep dashboard-managed variables and secrets on `wrangler deploy`;
+  // without this a CLI deploy wipes GOOGLE_*, SESSION_SECRET, DATABASE_URL, etc.
+  "keep_vars": true,
   "observability": {
     "enabled": true
   },
