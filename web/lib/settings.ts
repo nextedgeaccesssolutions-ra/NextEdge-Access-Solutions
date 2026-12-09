@@ -50,7 +50,7 @@ export const DEFAULT_SOCIAL: Social = {
   x: "",
 };
 export const DEFAULT_BUSINESS: Business = {
-  name: "NextEdge Access Solutions OPC", phone: "+63 991 426 5886", email: "info.nextedgeaccesssolutions@gmail.com",
+  name: "NextEdge Access Solutions OPC", phone: "+63 991 426 5886", email: "info@nextedge-access-solutions.com",
   street: "B 15 Lot 6, Marilao Grand Villas, Barangay Loma de Gato", city: "Marilao", region: "Bulacan", postal: "3019", country: "PH", hours: "Mo-Su 00:00-23:59", logo: "/img/logo.png",
 };
 

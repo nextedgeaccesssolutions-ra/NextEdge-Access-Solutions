@@ -462,9 +462,9 @@ export default function StoreBooking() {
             <h2 className="font-semibold text-white">Contact</h2>
             <a
               className="mt-3 block text-sm"
-              href="mailto:info.nextedgeaccesssolutions@gmail.com"
+              href="mailto:info@nextedge-access-solutions.com"
             >
-              info.nextedgeaccesssolutions@gmail.com
+              info@nextedge-access-solutions.com
             </a>
           </div>
           <div>

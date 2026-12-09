@@ -68,7 +68,7 @@ export default function MarilaoLocationPage() {
             </address>
             <p>
               <strong>Telephone:</strong> <a href="tel:+639914265886">+63 991 426 5886</a><br />
-              <strong>Email:</strong> <a href="mailto:info.nextedgeaccesssolutions@gmail.com">info.nextedgeaccesssolutions@gmail.com</a>
+              <strong>Email:</strong> <a href="mailto:info@nextedge-access-solutions.com">info@nextedge-access-solutions.com</a>
             </p>
             <a
               className="map-link"

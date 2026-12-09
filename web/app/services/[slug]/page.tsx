@@ -68,7 +68,7 @@ function jsonLd(page: ServicePage) {
         name: "NextEdge Access Solutions (NEAS) OPC",
         url: ORIGIN,
         telephone: "+63 991 426 5886",
-        email: "info.nextedgeaccesssolutions@gmail.com",
+        email: "info@nextedge-access-solutions.com",
         address: {
           "@type": "PostalAddress",
           streetAddress:
@@ -231,8 +231,8 @@ export default async function ServicePageView({
               <br />
               <a href="tel:+639957708144">(+63) 995 770 8144</a>
               <br />
-              <a href="mailto:info.nextedgeaccesssolutions@gmail.com">
-                info.nextedgeaccesssolutions@gmail.com
+              <a href="mailto:info@nextedge-access-solutions.com">
+                info@nextedge-access-solutions.com
               </a>
             </p>
             {page.id === "training" && (

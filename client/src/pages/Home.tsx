@@ -510,10 +510,10 @@ export default function Home() {
             </a>
             <span aria-hidden="true">·</span>
             <a
-              href="mailto:info.nextedgeaccesssolutions@gmail.com"
+              href="mailto:info@nextedge-access-solutions.com"
               className="hover:text-white"
             >
-              Email: info.nextedgeaccesssolutions@gmail.com
+              Email: info@nextedge-access-solutions.com
             </a>
             <span aria-hidden="true">·</span>
             <a
@@ -1082,10 +1082,10 @@ export default function Home() {
               </a>
               <br />
               <a
-                href="mailto:info.nextedgeaccesssolutions@gmail.com"
+                href="mailto:info@nextedge-access-solutions.com"
                 className="hover:text-white"
               >
-                info.nextedgeaccesssolutions@gmail.com
+                info@nextedge-access-solutions.com
               </a>
               <br />
               <a
