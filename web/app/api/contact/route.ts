@@ -1,5 +1,6 @@
 import { bad, ok } from "@/lib/http";
 import { sendMail } from "@/lib/notify";
+import { sql } from "@/lib/db";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { validateContactInput } from "@/lib/contact";
 
@@ -48,7 +49,13 @@ export async function POST(req: Request) {
     data.email,
   );
 
-  if (!sent) {
+  // Keep every enquiry in the AI Workforce leads list, so none is lost when email is unavailable.
+  const saved = await sql`insert into aiw_leads(company,contact,email,phone,service,source,estimated_value,next_step,created_by)
+    values(${(data.company || data.name).slice(0, 200)},${data.name.slice(0, 200)},${data.email.slice(0, 320)},${(data.phone || "").slice(0, 60)},${(data.service || "General enquiry").slice(0, 200)},'Website contact form',0,${data.message.slice(0, 4000)},null) returning id`
+    .then(() => true)
+    .catch((e) => { console.error("contact enquiry save failed", e); return false; });
+
+  if (!sent && !saved) {
     return bad("Your enquiry could not be sent right now. Please call or WhatsApp NEAS instead.", 503);
   }
   return ok({ success: true, message: "Your enquiry has been submitted successfully. The NEAS team will follow up." });
