@@ -6,7 +6,7 @@ export const organizationSchema = {
   alternateName: "NEAS",
   url: "https://www.nextedge-access-solutions.com/",
   logo: "https://www.nextedge-access-solutions.com/img/logo.png",
-  email: "info.nextedgeaccesssolutions@gmail.com",
+  email: "info@nextedge-access-solutions.com",
   telephone: "+63 991 426 5886",
   address: {
     "@type": "PostalAddress",
@@ -38,7 +38,7 @@ export const localBusinessSchema = {
   url: "https://www.nextedge-access-solutions.com/locations/marilao-bulacan",
   image: "https://www.nextedge-access-solutions.com/img/logo.png",
   logo: "https://www.nextedge-access-solutions.com/img/logo.png",
-  email: "info.nextedgeaccesssolutions@gmail.com",
+  email: "info@nextedge-access-solutions.com",
   telephone: "+63 991 426 5886",
   address: {
     "@type": "PostalAddress",

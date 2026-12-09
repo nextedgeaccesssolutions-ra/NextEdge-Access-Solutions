@@ -36,7 +36,7 @@ export default function CookiePolicy() {
     <h2>8. Changes to this policy</h2>
     <p>We may update this policy when our website, technology providers or legal requirements change. The latest update date appears at the top of this page.</p>
     <h2>9. Contact NEAS</h2>
-    <p>For questions about cookies or privacy, contact <a href="mailto:info.nextedgeaccesssolutions@gmail.com">info.nextedgeaccesssolutions@gmail.com</a> with the subject “COOKIE & DATA PRIVACY REQUEST”.</p>
+    <p>For questions about cookies or privacy, contact <a href="mailto:info@nextedge-access-solutions.com">info@nextedge-access-solutions.com</a> with the subject “COOKIE & DATA PRIVACY REQUEST”.</p>
     <p><b>NextEdge Access Solutions (NEAS) OPC</b><br/>Marilao, Bulacan, Philippines<br/>+63 991 426 5886</p>
   </article>;
 }
