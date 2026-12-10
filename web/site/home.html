@@ -333,7 +333,7 @@ body{background:var(--bg);color:var(--fg)}
 .hero-carousel-dots{display:flex;align-items:center;gap:7px}
 .hero-carousel-dot{width:7px!important;height:7px!important;min-width:7px;padding:0!important;background:rgba(255,255,255,.4)!important;border-radius:50%!important}
 .hero-carousel-dot[aria-current="true"]{background:var(--accent)!important;transform:scale(1.35)}
-@media(max-width:768px){.hero-carousel-controls{right:16px;bottom:94px}.hero-vid-label{right:16px;bottom:142px}}
+@media(max-width:768px){.hero-carousel-controls{right:12px;left:12px;bottom:calc(184px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 24px);margin-inline:auto;gap:7px;padding:5px 8px;z-index:8}.hero-carousel-controls button{width:28px;height:28px;flex:0 0 28px}.hero-carousel-dots{gap:6px;min-width:0}.hero-carousel-dot{width:6px!important;height:6px!important;min-width:6px;flex:0 0 6px}.hero-vid-label{right:16px;bottom:142px}}
 @media (prefers-reduced-motion:reduce){.hero-slide{transition:opacity .3s}.hero-slide.on{transform:none}.hero-carousel-dot[aria-current="true"]{transform:none}}
 </style>
 <style id="modal-cta">
@@ -364,7 +364,7 @@ body{background:var(--bg);color:var(--fg)}
 .hero{align-items:flex-end!important}
 .hero>.container{width:100%;max-width:none!important;padding-inline:clamp(16px,4vw,56px)!important}
 .hero-content{margin:0 0 150px 0!important}
-@media(max-width:768px){.hero{flex-direction:column;align-items:stretch!important;justify-content:flex-end}.hero-content{margin:90px 0 24px!important}.hero-stats{position:relative!important;margin-top:auto!important}.hero-stats-inner{flex-direction:row!important;flex-wrap:wrap}.hero-stat{flex:1 1 50%!important;padding:14px 10px!important}}
+@media(max-width:768px){.hero{flex-direction:column;align-items:stretch!important;justify-content:flex-end;min-height:100svh!important;padding-bottom:0!important}.hero-content{margin:90px 0 24px!important}.hero-stats{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin-top:auto!important;z-index:2;width:100%}.hero-stats>.container{width:100%;padding-inline:12px!important}.hero-stats-inner{flex-direction:row!important;flex-wrap:wrap}.hero-stat{flex:1 1 50%!important;min-width:0;padding:14px 10px!important}.hero-carousel-controls{bottom:calc(184px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 <style id="quote-pop">
 @keyframes quotePop{0%,86%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(249,115,22,0)}
