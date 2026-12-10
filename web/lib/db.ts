@@ -129,21 +129,31 @@ export function sellPrice(dealer: number, override: number | null, markup: numbe
 }
 
 // Additive, idempotent schema repair for the admin item-override columns (#52).
-// Production builds no longer run scripts/migrate.mjs, so make sure the columns exist at runtime.
-let productColumnsReady: Promise<void> | null = null;
-export function ensureProductColumns(): Promise<void> {
-  productColumnsReady ??= (async () => {
-    for (const col of ["name_sheet", "code_sheet", "category_sheet", "name_override", "code_override", "category_override"]) {
-      await sql.unsafe(`alter table products add column if not exists ${col} text`);
-    }
-    for (const col of ["dealer_price_sheet", "dealer_override"]) {
-      await sql.unsafe(`alter table products add column if not exists ${col} numeric(12,2)`);
-    }
-  })().catch((err) => {
-    productColumnsReady = null; // retry on a later request
+// Cache only the completed state, never an in-flight Promise. Cloudflare Workers
+// can cancel a request-scoped Promise when its originating request ends; sharing
+// that Promise with a later request can leave subsequent requests permanently pending.
+let productColumnsReady = false;
+export async function ensureProductColumns(): Promise<void> {
+  if (productColumnsReady) return;
+  try {
+    // One idempotent DDL round-trip avoids eight sequential database calls on
+    // cold Worker isolates and prevents concurrent catalogue requests from
+    // exhausting the small per-isolate connection pool.
+    await sql`
+      alter table products
+        add column if not exists name_sheet text,
+        add column if not exists code_sheet text,
+        add column if not exists category_sheet text,
+        add column if not exists name_override text,
+        add column if not exists code_override text,
+        add column if not exists category_override text,
+        add column if not exists dealer_price_sheet numeric(12,2),
+        add column if not exists dealer_override numeric(12,2)
+    `;
+    productColumnsReady = true;
+  } catch (err) {
     console.error("[db] could not add product override columns (run `npm run migrate`):", err);
-  });
-  return productColumnsReady;
+  }
 }
 
 export async function listProducts(includeInactive = false): Promise<Product[]> {
