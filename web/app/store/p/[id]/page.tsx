@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { listProducts } from "@/lib/db";
 import ShareBar from "@/components/ShareBar";
+import { productJsonLd } from "@/lib/product-schema";
 
 export const dynamic = "force-dynamic";
 const ORIGIN = "https://www.nextedge-access-solutions.com";
@@ -41,8 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await findOrRedirect((await params).id);
-  const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.code || undefined, category: p.category, image: abs(p.image),
-    offers: { "@type": "Offer", priceCurrency: "PHP", price: p.price, availability: "https://schema.org/InStock", url: `${ORIGIN}/store/p/${p.id}`, seller: { "@type": "Organization", name: "NextEdge Access Solutions (NEAS) OPC", url: ORIGIN } } };
+  const ld = productJsonLd({ id: p.id, name: p.name, code: p.code, category: p.category, price: p.price, brand: p.brand, image: abs(p.image) });
   return <div className="wrap" style={{ padding: "36px 20px", maxWidth: 980 }}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
     <a href="/store" className="muted" style={{ fontSize: 14 }}>← Back to Online Store</a>
@@ -53,6 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <div>
         <div className="eyebrow">{p.category}</div>
         <h1 style={{ fontSize: 28 }}>{p.name}</h1>
+        {p.brand && <p className="muted" style={{ margin: "0 0 4px" }}>Brand: {p.brand}</p>}
         {p.code && <p className="muted" style={{ margin: "0 0 8px" }}>Item code: {p.code}</p>}
         <div style={{ fontSize: 30, fontWeight: 800, margin: "8px 0 14px" }}>{peso(p.price)}</div>
         <a className="btn btn-primary" href={`/store?p=${p.id}`} style={{ background: "#15803d" }}>Buy now in Online Store</a>
