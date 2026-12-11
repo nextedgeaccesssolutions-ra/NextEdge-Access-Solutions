@@ -16,6 +16,8 @@ export type ProductSchemaInput = {
   category: string;
   price: number;
   brand?: string | null;
+  description?: string | null;
+  features?: string | null;
   /** Absolute image URL. */
   image: string;
 };
@@ -23,10 +25,14 @@ export type ProductSchemaInput = {
 export function productJsonLd(p: ProductSchemaInput) {
   const code = (p.code ?? "").trim();
   const brand = (p.brand ?? "").trim();
+  const description = [p.description?.trim(), p.features?.trim()]
+    .filter((value): value is string => Boolean(value))
+    .join("\n\n");
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
+    description: description || undefined,
     sku: code || undefined,
     mpn: code || undefined,
     brand: brand ? { "@type": "Brand", name: brand } : undefined,
