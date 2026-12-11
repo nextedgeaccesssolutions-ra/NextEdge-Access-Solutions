@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy — NextEdge Access Solutions (NEAS)",
+  title: "Cookie Policy",
   description: "Learn how NextEdge Access Solutions uses essential, analytics and marketing cookies and how to manage your cookie preferences.",
   alternates: { canonical: "/cookie-policy" },
 };

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "Rope Access & Industrial Services Philippines | NEAS" },
   description:
-    "Explore NEAS rope access, facade works, NDT inspection, protective coatings, wind turbine, renewable energy, offshore, onshore, met mast, telecom, training and PPE services across the Philippines.",
+    "NEAS rope access, facade works, NDT inspection, coatings, wind turbine, renewable energy, telecom, training and PPE services across the Philippines.",
   alternates: { canonical: "/services" },
   openGraph: {
     title: "Rope Access & Industrial Services Philippines | NEAS",

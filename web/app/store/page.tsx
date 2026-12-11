@@ -8,7 +8,7 @@ import { findShopeeListing, shopeeItemUrl } from "@/lib/shopee-listings";
 import catalog from "../../scripts/catalog.json";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Rope Access & Height Safety Equipment Store", description: "Shop height-safety and rope-access equipment from NEAS, including Skylotec, Singing Rock and Trestec products. Request availability and delivery across the Philippines.", alternates: { canonical: "https://www.nextedge-access-solutions.com/store" } };
+export const metadata = { title: "Rope Access & Height Safety Equipment", description: "Shop Skylotec, Singing Rock and Trestec height-safety and rope-access equipment from NEAS. Request availability and delivery across the Philippines.", alternates: { canonical: "https://www.nextedge-access-solutions.com/store" } };
 
 export default async function Store() {
   let live = true;

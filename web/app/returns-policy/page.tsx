@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Return & Refund Policy — NextEdge Access Solutions (NEAS)",
+  title: "Return & Refund Policy",
   description: "NextEdge Access Solutions (NEAS) return and refund policy for products bought from our online store.",
   alternates: { canonical: "/returns-policy" },
 };

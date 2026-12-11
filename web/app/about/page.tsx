@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "About NEAS | Rope Access & Industrial Solutions Philippines" },
   description:
-    "Get to know NextEdge Access Solutions (NEAS), a Philippines-based industrial access and renewable energy solutions company. Discover our experience, values, safety approach and capabilities.",
+    "Get to know NextEdge Access Solutions (NEAS), a Philippine industrial access and renewable energy company: our experience, values and safety-led approach.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About NEAS | NextEdge Access Solutions",
