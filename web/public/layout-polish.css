@@ -1,0 +1,64 @@
+/* Laptop and phone layout polish for the homepage (loaded last, after the inline style blocks). */
+
+/* ---------- Laptop and wider ---------- */
+@media (min-width: 769px) {
+  /* About: size the photo frame to the photo (no empty bands) and keep it beside the text while reading. */
+  .about-grid { align-items: start !important; }
+  .about-photo { aspect-ratio: auto !important; height: auto !important; align-self: start; position: sticky; top: 96px; margin-top: 40px; }
+  .about-photo img { width: 100%; height: auto !important; display: block; }
+
+  /* FAQ: use the same width and left edge as every other section. */
+  #neas-aeo-faq > div { max-width: 1120px !important; margin-inline: auto !important; padding-inline: 0 !important; }
+}
+
+/* Services: a lone last card sits in the middle column instead of the far left. */
+@media (min-width: 901px) {
+  .services-grid > .service-card:last-child:nth-child(3n + 1) { grid-column: 2; }
+}
+@media (min-width: 769px) and (max-width: 900px) {
+  .services-grid > .service-card:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+}
+/* The "Explore additional project capabilities" line sits centred under the cards. */
+#services .container > p.section-lead:last-child { margin-inline: auto !important; max-width: 720px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 768px) {
+  /* Emergency bar fits on one line. */
+  .topbar { font-size: 11.5px !important; letter-spacing: 0 !important; padding: 6px 10px !important; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .tb-label { display: none; }
+
+  /* Hero: the floating slide label repeats the card's label and overlapped it. */
+  .hero-vid-label { display: none !important; }
+  /* Carousel arrows move to the free top corner, clear of the text card and the figures card. */
+  .hero-carousel-controls { top: 72px !important; bottom: auto !important; right: 16px !important; padding: 4px 6px !important; transform: scale(.9); transform-origin: right top; }
+
+  /* Contact and footer: number on its own line, the three buttons on one row under it. */
+  .em-row { display: flex !important; flex-wrap: wrap !important; align-items: center; gap: 6px 8px !important; }
+  .em-row .em-num { flex: 0 0 100%; }
+  .em-row .em-btn { flex: 1 1 0; text-align: center; min-height: 40px; display: inline-flex !important; align-items: center; justify-content: center; }
+
+  /* Footer: brand on top, Services and Company side by side, emergency box full width. */
+  .footer-inner { display: grid !important; grid-template-columns: 1fr !important; gap: 28px !important; }
+  .footer-links { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 20px !important; }
+  .footer-emergency { width: auto !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+  .footer-bottom { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; text-align: left; }
+  .footer-bottom span { overflow-wrap: anywhere; }
+
+  /* Cookie notice takes less of the screen. */
+  .neas-cookie-card { padding: 16px !important; border-radius: 14px !important; gap: 10px !important; }
+  .neas-cookie-eyebrow { display: none !important; }
+  .neas-cookie-copy p { font-size: 13px !important; line-height: 1.45 !important; margin-block: 6px !important; }
+  .neas-cookie-copy h2, .neas-cookie-copy h3 { font-size: 17px !important; margin: 0 !important; }
+  .neas-cookie-actions { gap: 8px !important; margin-top: 10px !important; }
+  .neas-cookie-btn { padding: 10px 6px !important; font-size: 12.5px !important; white-space: nowrap; min-height: 42px; }
+
+  /* Quick contact bar: call, message or ask for a quote from anywhere on the page. */
+  .quick-contact { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; box-shadow: 0 -6px 20px rgba(15, 23, 42, .08); }
+  .quick-contact a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; font: 700 14px/1 Inter, -apple-system, BlinkMacSystemFont, sans-serif; text-decoration: none; }
+  .quick-contact .qc-call { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .quick-contact .qc-wa { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .quick-contact .qc-quote { background: #f97316; color: #fff; }
+  body:has(.quick-contact) { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (min-width: 769px) { .quick-contact { display: none !important; } }
+@media print { .quick-contact { display: none !important; } }
