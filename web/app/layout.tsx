@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.nextedge-access-solutions.com"),
   title: { default: "NextEdge Access Solutions (NEAS) — Rope Access & Height Safety Philippines", template: "%s | NEAS Philippines" },
   description: "NEAS is based in Marilao, Bulacan, providing rope access, NDT inspection, facade, wind turbine and height-safety services for industrial and renewable-energy projects across the Philippines.",
-  keywords: ["rope access Philippines", "IRATA training Philippines", "height safety equipment", "rope access Bulacan", "SPRAT training", "NDT inspection Philippines", "work at height", "PPE Philippines"],
+  keywords: ["rope access Philippines", "IRATA training Philippines", "height safety equipment", "rope access Bulacan", "NDT inspection Philippines", "work at height", "PPE Philippines"],
   authors: [{ name: "NextEdge Access Solutions (NEAS) OPC" }],
   icons: { icon: "/favicon.png" },
   openGraph: {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: "https://www.nextedge-access-solutions.com",
     siteName: "NextEdge Access Solutions (NEAS)",
     title: "NextEdge Access Solutions — Certified Rope Access Philippines",
-    description: "Certified rope access services, IRATA/SPRAT training, and height-safety equipment in the Philippines.",
+    description: "Certified rope access services, IRATA training, and height-safety equipment in the Philippines.",
     images: [{ url: "/img/logo.png", width: 400, height: 400, alt: "NEAS Logo" }],
   },
   twitter: {

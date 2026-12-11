@@ -38,3 +38,9 @@ test("service template renders extra sections and Course schema", () => {
   assert.match(template, /page\.sections\.map/);
   assert.match(template, /"@type": "Course"/);
 });
+
+test("site copy does not claim SPRAT training", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(pages, /SPRAT/, "service pages must not mention SPRAT");
+  assert.doesNotMatch(layout, /SPRAT/, "site metadata must not mention SPRAT");
+});
