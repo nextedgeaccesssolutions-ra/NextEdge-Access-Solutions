@@ -26,6 +26,6 @@
 .store-promo-base{position:relative;height:11px;margin:0 -5.5%;border:1px solid #aebbc4;border-radius:2px 2px 14px 14px;background:linear-gradient(180deg,#dce3e8,#7f8d98 55%,#394752)}
 .store-promo-base span{position:absolute;top:0;left:42%;width:16%;height:3px;border-radius:0 0 5px 5px;background:#657681}
 .store-promo-chip{position:absolute;right:1%;bottom:5%;z-index:1;color:rgba(228,182,95,.75);font-size:8px;font-weight:800;letter-spacing:.2em;writing-mode:vertical-rl}
-@media(max-width:760px){.store-promo{grid-template-columns:1fr;gap:12px;padding:28px 22px}.store-promo-visual{min-height:190px}.store-promo-laptop{width:min(88%,390px)}.store-promo-chip{right:0;bottom:0}}
+@media(max-width:760px){.store-promo{grid-template-columns:1fr;gap:12px;padding:28px 22px}.store-promo-visual{display:none}.store-promo-laptop{width:min(88%,390px)}.store-promo-chip{right:0;bottom:0}}
 @media(max-width:420px){.store-promo h2{font-size:30px}.store-promo-visual{min-height:165px}.store-promo-points span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.store-promo-cta{transition:none}.store-promo-cta:hover{transform:none}}

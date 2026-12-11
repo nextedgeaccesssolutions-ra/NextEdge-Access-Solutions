@@ -19,7 +19,7 @@
     "test:aiw-scheduler-cadence": "node --experimental-strip-types --test scripts/test-aiw-scheduler-cadence.mjs",
     "test:voice-tts-errors": "node --experimental-strip-types --test scripts/test-voice-tts-errors.mjs",
     "test:aiw-gmail-errors": "node --experimental-strip-types --test scripts/test-aiw-gmail-errors.mjs",
-    "test:seo-contract": "node scripts/test-seo-contract.mjs && node --experimental-strip-types --test scripts/test-seo-normalization.mjs scripts/test-admin-section-routing.mjs scripts/test-hero-carousel.mjs scripts/test-homepage-renderer.mjs scripts/test-homepage-carousel.mjs scripts/test-solar-service.mjs scripts/test-training-service.mjs scripts/test-service-page-validation.mjs scripts/test-homepage-reduced-motion.mjs scripts/test-legacy-redirects.mjs scripts/test-seo-audit-limits.mjs scripts/test-product-schema.mjs",
+    "test:seo-contract": "node scripts/test-seo-contract.mjs && node --experimental-strip-types --test scripts/test-seo-normalization.mjs scripts/test-admin-section-routing.mjs scripts/test-hero-carousel.mjs scripts/test-homepage-renderer.mjs scripts/test-homepage-carousel.mjs scripts/test-solar-service.mjs scripts/test-training-service.mjs scripts/test-service-page-validation.mjs scripts/test-homepage-reduced-motion.mjs scripts/test-legacy-redirects.mjs scripts/test-seo-audit-limits.mjs scripts/test-product-schema.mjs scripts/test-layout-polish.mjs",
     "test:seo-normalization": "node --experimental-strip-types --test scripts/test-seo-normalization.mjs",
     "test:admin-section-routing": "node --experimental-strip-types --test scripts/test-admin-section-routing.mjs",
     "test:seo-schema": "node --experimental-strip-types --test scripts/test-seo-organization-schema.mjs",
