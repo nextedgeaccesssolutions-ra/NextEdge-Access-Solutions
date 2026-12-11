@@ -19,7 +19,7 @@ export default function StorePromoBanner() {
           <div className="store-promo-screen">
             <div className="store-promo-screenbar"><i /><i /><i /><b>NEAS ONLINE STORE</b></div>
             <div className="store-promo-screencontent">
-              <img src="/img/logo.png" alt="" />
+              <img src="/img/logo.png" alt="NextEdge Access Solutions logo" />
               <strong>GEAR UP.<br />WORK SAFE.</strong>
               <small>REACH HIGHER.</small>
               <div className="store-promo-screenline" />

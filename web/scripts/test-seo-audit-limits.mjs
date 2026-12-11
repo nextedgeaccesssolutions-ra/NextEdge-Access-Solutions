@@ -72,3 +72,22 @@ test("cookie preferences page is noindex, follow", () => {
   const source = read("../app/cookie-preferences/page.tsx");
   assert.match(source, /robots:\s*\{\s*index:\s*false,\s*follow:\s*true\s*\}/);
 });
+
+// Site audit, 11 Dec 2026 (live check): images without alt text. Every public
+// image needs a description that crawlers and screen readers can use.
+test("public pages and the homepage document give every image alt text", () => {
+  const sources = {
+    "components/Header.tsx": read("../components/Header.tsx"),
+    "app/store/StorePromoBanner.tsx": read("../app/store/StorePromoBanner.tsx"),
+    "app/about/page.tsx": read("../app/about/page.tsx"),
+    "site/home.html": read("../site/home.html"),
+  };
+  for (const [path, source] of Object.entries(sources)) {
+    assert.doesNotMatch(source, /alt=""/, `${path} has an image with empty alt text`);
+  }
+  const about = sources["app/about/page.tsx"];
+  const block = about.slice(about.indexOf("const capabilities"), about.indexOf("];", about.indexOf("const capabilities")));
+  const images = block.match(/image:/g)?.length ?? 0;
+  const alts = block.match(/alt: "[^"]+"/g)?.length ?? 0;
+  assert.ok(images > 0 && images === alts, `about capabilities: ${images} images, ${alts} alt texts`);
+});

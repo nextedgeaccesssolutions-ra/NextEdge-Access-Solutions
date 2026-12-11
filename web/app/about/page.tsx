@@ -51,12 +51,12 @@ const values = [
 ];
 
 const capabilities = [
-  { title: "Rope Access & Work at Height", copy: "Specialist access for inspection, maintenance, facade works, repairs and difficult-to-reach structures.", image: "/img/ce6c22d9bace.jpg" },
-  { title: "Renewable Energy", copy: "Field support for wind, solar and met mast assets, including inspection and maintenance scopes.", image: "/img/0ce37cb33507.jpg" },
-  { title: "Industrial Inspection", copy: "Inspection and condition-assessment support for industrial, marine, offshore and onshore facilities.", image: "/img/877206fcf5ba.jpg" },
-  { title: "Protective Coatings", copy: "Surface preparation, painting and protective coating works for structures and industrial assets.", image: "/img/6447ca2a761e.jpg" },
-  { title: "Telecom & Infrastructure", copy: "Access and field services for met mast, telecom towers and supporting infrastructure.", image: "/img/0cc8f91dab71.jpg" },
-  { title: "Training & Safety Support", copy: "Safety consultancy, training support and PPE supply aligned with the requirements of each engagement.", image: "/img/390f5ed3244c.jpg" },
+  { title: "Rope Access & Work at Height", copy: "Specialist access for inspection, maintenance, facade works, repairs and difficult-to-reach structures.", image: "/img/ce6c22d9bace.jpg", alt: "Rope access technicians cleaning the steel trusses of a glass roof" },
+  { title: "Renewable Energy", copy: "Field support for wind, solar and met mast assets, including inspection and maintenance scopes.", image: "/img/0ce37cb33507.jpg", alt: "Rope access technicians working on a wind turbine blade" },
+  { title: "Industrial Inspection", copy: "Inspection and condition-assessment support for industrial, marine, offshore and onshore facilities.", image: "/img/877206fcf5ba.jpg", alt: "Rope access technician in a helmet carrying out an NDT inspection" },
+  { title: "Protective Coatings", copy: "Surface preparation, painting and protective coating works for structures and industrial assets.", image: "/img/6447ca2a761e.jpg", alt: "Rope access technicians blasting and painting a steel structure" },
+  { title: "Telecom & Infrastructure", copy: "Access and field services for met mast, telecom towers and supporting infrastructure.", image: "/img/0cc8f91dab71.jpg", alt: "Technician climbing a met mast tower above forested hills" },
+  { title: "Training & Safety Support", copy: "Safety consultancy, training support and PPE supply aligned with the requirements of each engagement.", image: "/img/390f5ed3244c.jpg", alt: "Technician in a harness beside racks of helmets and height-safety gear" },
 ];
 
 const structuredData = {
@@ -194,7 +194,7 @@ export default function AboutPage() {
           <div className="na-cap-grid">
             {capabilities.map((item) => (
               <article className="na-cap-card" key={item.title}>
-                <div className="na-cap-image"><img src={item.image} alt="" loading="lazy" decoding="async" /></div>
+                <div className="na-cap-image"><img src={item.image} alt={item.alt} loading="lazy" decoding="async" /></div>
                 <div className="na-cap-body"><h3>{item.title}</h3><p>{item.copy}</p></div>
               </article>
             ))}
