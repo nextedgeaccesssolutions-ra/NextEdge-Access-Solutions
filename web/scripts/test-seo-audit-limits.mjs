@@ -50,12 +50,20 @@ for (const path of PAGES) {
 
 test("homepage headings descend one level at a time", () => {
   const { HOME_HTML } = { HOME_HTML: JSON.parse(read("../lib/site-html.generated.ts").match(/export const HOME_HTML = (".*");\n/)[1]) };
-  // Only the server-rendered markup counts; script templates build modal content later.
-  const markup = HOME_HTML.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  // Only the server-rendered markup counts; script templates build modal content later,
+  // so headings that sit inside a <script> block are skipped.
+  const lower = HOME_HTML.toLowerCase();
+  const scriptRanges = [];
+  for (let start = lower.indexOf("<script"); start !== -1; start = lower.indexOf("<script", start + 1)) {
+    const end = lower.indexOf("</script", start);
+    scriptRanges.push([start, end === -1 ? lower.length : end]);
+  }
+  const inScript = (index) => scriptRanges.some(([start, end]) => index > start && index < end);
   let previous = 0;
-  for (const match of markup.matchAll(/<h([1-6])\b/gi)) {
+  for (const match of HOME_HTML.matchAll(/<h([1-6])\b/gi)) {
+    if (inScript(match.index)) continue;
     const level = Number(match[1]);
-    assert.ok(level <= previous + 1, `h${level} follows h${previous} near: ${markup.slice(match.index, match.index + 80)}`);
+    assert.ok(level <= previous + 1, `h${level} follows h${previous} near: ${HOME_HTML.slice(match.index, match.index + 80)}`);
     previous = level;
   }
 });
