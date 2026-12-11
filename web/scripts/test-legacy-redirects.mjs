@@ -12,7 +12,8 @@ const appDir = new URL("../app/", import.meta.url);
 
 // Use the same matcher Next.js uses for redirects.
 const regexpModule = await import("next/dist/compiled/path-to-regexp/index.js").catch(() => import("path-to-regexp"));
-const pathToRegexp = regexpModule.pathToRegexp ?? regexpModule.default;
+const pathToRegexp = regexpModule.pathToRegexp ?? regexpModule.default?.pathToRegexp ?? regexpModule.default;
+assert.equal(typeof pathToRegexp, "function", "could not load path-to-regexp");
 const matches = (source, path) => pathToRegexp(source, [], { strict: false, sensitive: false, end: true }).test(path);
 const redirectFor = (path) => LEGACY_REDIRECTS.find((rule) => matches(rule.source, path));
 
