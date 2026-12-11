@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { POLICY_HTML } from "./content";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — NextEdge Access Solutions (NEAS)",
+  title: "Privacy Policy",
   description: "How NextEdge Access Solutions (NEAS) collects, uses and protects personal information under the Philippine Data Privacy Act of 2012.",
   alternates: { canonical: "/privacy-policy" },
 };

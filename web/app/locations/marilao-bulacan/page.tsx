@@ -7,9 +7,9 @@ const ORIGIN = "https://www.nextedge-access-solutions.com";
 const canonical = `${ORIGIN}/locations/marilao-bulacan`;
 
 export const metadata: Metadata = {
-  title: "NEAS Marilao Bulacan | Rope Access & Industrial Services",
+  title: "Rope Access Services in Marilao, Bulacan",
   description:
-    "Contact NextEdge Access Solutions (NEAS) OPC in Marilao, Bulacan for rope access, façade maintenance, wind turbine support, industrial inspection, telecom, training and PPE enquiries.",
+    "Contact NEAS in Marilao, Bulacan for rope access, façade maintenance, wind turbine support, industrial inspection, telecom, training and PPE enquiries.",
   alternates: { canonical: "/locations/marilao-bulacan" },
   openGraph: {
     title: "NextEdge Access Solutions | Marilao, Bulacan",
