@@ -34,7 +34,7 @@ export const DEFAULT_GEO_AEO: GeoAeo = {
 };
 
 export const DEFAULT_SEO: Seo = {
-  title: "Rope Access & Industrial Services Philippines | NEAS",
+  title: "Rope Access Services Philippines | NextEdge Access Solutions",
   description: "NEAS delivers rope access, facade, NDT inspection, wind turbine, met mast and telecom services for industrial projects across the Philippines. Request a quote.",
   keywords: "rope access services Philippines, industrial rope access, facade maintenance Philippines, NDT inspection Philippines, wind turbine blade inspection, met mast services, telecom tower maintenance, offshore rope access, height safety PPE, NEAS",
   ogImage: "/img/hero-city.jpg", canonical: "https://www.nextedge-access-solutions.com/",

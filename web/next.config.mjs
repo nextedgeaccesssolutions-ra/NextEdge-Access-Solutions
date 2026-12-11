@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { LEGACY_REDIRECTS } from "./lib/legacy-redirects.mjs";
 
 /** @type {import('next').NextConfig} */
 
@@ -49,6 +50,8 @@ const nextConfig = {
       // Legacy home.html URL (was handled by proxy.ts; a config redirect avoids
       // Node.js middleware, which OpenNext on Cloudflare does not support well).
       { source: "/home.html", destination: "/", permanent: true },
+      // Old addresses from earlier versions of the site that Google still sends visitors to.
+      ...LEGACY_REDIRECTS,
     ];
   },
   async headers() {

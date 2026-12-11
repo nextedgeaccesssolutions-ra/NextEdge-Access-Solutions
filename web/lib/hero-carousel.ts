@@ -100,12 +100,25 @@ export function getHeroSlides(value: unknown, legacyHeroImage?: unknown): HeroCa
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Render accessible carousel slides; only the first background image is loaded immediately. */
+/**
+ * Phone-sized copy (800x450) of a built-in hero image, e.g. /img/hero-wind.webp ->
+ * /img/hero-wind-m.webp. Uploaded images have no copy and return "".
+ */
+export function mobileHeroImage(src: string): string {
+  const match = /^\/img\/(hero-[a-z]+)\.webp$/.exec(src);
+  return match ? `/img/${match[1]}-m.webp` : "";
+}
+
+/**
+ * Render accessible carousel slides. No slide is visible when the page opens (the
+ * carousel shows the hero background first), so every slide image waits for the
+ * page's load event instead of competing with the first view. Phones get the
+ * smaller built-in copy when one exists.
+ */
 export function renderHeroSlidesMarkup(slides: HeroCarouselSlide[]): string {
   return slides.map((slide, index) => {
-    const image = index === 0
-      ? `style="background-image:url(&quot;${escapeHtml(slide.image)}&quot;)"`
-      : `data-bg="${escapeHtml(slide.image)}"`;
+    const mobile = mobileHeroImage(slide.image);
+    const image = `data-bg="${escapeHtml(slide.image)}"` + (mobile ? ` data-bg-mobile="${escapeHtml(mobile)}"` : "");
     return `<div class="hero-slide" role="img" aria-label="${escapeHtml(slide.alt)}" aria-hidden="${index === 0 ? "false" : "true"}" data-label="${escapeHtml(slide.label)}" data-title="${escapeHtml(slide.title)}" data-description="${escapeHtml(slide.description)}" data-cta-label="${escapeHtml(slide.ctaLabel)}" data-cta-url="${escapeHtml(slide.ctaUrl)}" ${image}></div>`;
   }).join("");
 }

@@ -33,13 +33,41 @@ function replaceMeta(html: string, expression: RegExp, value: string): string {
 }
 
 /**
+ * Section routes that are pages in their own right. They declare themselves as
+ * canonical (with a matching hreflang link) so Google indexes them, instead of
+ * pointing at the homepage. A canonical to "/" alongside a self hreflang is the
+ * "conflicting hreflang" error Semrush reported on /contact.
+ */
+const SELF_CANONICAL_PATH: Partial<Record<NeasSectionRoute, string>> = {
+  contact: "/contact",
+};
+
+function applySelfCanonical(html: string, path: string): string {
+  const current = html.match(/<link rel="canonical" href="([^"]+)">/i)?.[1];
+  let origin = "https://www.nextedge-access-solutions.com";
+  try {
+    if (current) origin = new URL(current.replace(/&amp;/g, "&")).origin;
+  } catch {
+    // Keep the NEAS website origin if the stored canonical URL is invalid.
+  }
+  const url = escapeHtml(origin + path);
+  return html
+    .replace(/<link rel="canonical" href="[^"]*">/i, `<link rel="canonical" href="${url}">`)
+    .replace(/<link rel="alternate" hreflang="en-PH" href="[^"]*">/i, `<link rel="alternate" hreflang="en-PH" href="${url}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/i, `<meta property="og:url" content="${url}">`);
+}
+
+/**
  * Serve the existing homepage at a clean section URL without duplicating its
- * source content or changing its homepage canonical. The browser scrolls to
- * the requested section after the static document has loaded.
+ * source content. Pages listed in SELF_CANONICAL_PATH declare their own URL as
+ * canonical; any others keep the homepage canonical. The browser scrolls to the
+ * requested section after the static document has loaded.
  */
 export async function renderSectionPage(section: NeasSectionRoute): Promise<string> {
   let html = await renderHomepage();
   const meta = PAGE_META[section];
+  const selfPath = SELF_CANONICAL_PATH[section];
+  if (selfPath) html = applySelfCanonical(html, selfPath);
   const titleStart = html.indexOf("<title>");
   const titleEnd = html.indexOf("</title>", titleStart);
   if (titleStart >= 0 && titleEnd >= 0) html = html.slice(0, titleStart) + `<title>${escapeHtml(meta.title)}</title>` + html.slice(titleEnd + "</title>".length);

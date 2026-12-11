@@ -1,6 +1,8 @@
 const LEGACY_TITLES = new Set([
   "NEAS - IRATA Rope Access & Height Safety, Philippines",
   "NEAS — IRATA Rope Access & Height Safety, Philippines",
+  // Previous built-in default; it left the company name out of the homepage title.
+  "Rope Access & Industrial Services Philippines | NEAS",
 ]);
 
 const LEGACY_DESCRIPTIONS = new Set([

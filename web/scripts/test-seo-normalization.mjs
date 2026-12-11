@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { normalizeLegacySeoSettings } from "../lib/seo-normalization.ts";
 
 const defaults = {
-  title: "Rope Access & Industrial Services Philippines | NEAS",
+  title: "Rope Access Services Philippines | NextEdge Access Solutions",
   description: "NEAS delivers rope access, facade, NDT inspection, wind turbine, met mast and telecom services for industrial projects across the Philippines. Request a quote.",
 };
 
@@ -27,4 +27,15 @@ test("preserves administrator-authored SEO metadata", () => {
   }, defaults);
   assert.equal(custom.title, "NEAS specialist project services");
   assert.equal(custom.description, "Custom approved company description.");
+});
+
+test("upgrades the previous built-in title so the homepage names the company", () => {
+  const previous = normalizeLegacySeoSettings({
+    title: "Rope Access & Industrial Services Philippines | NEAS",
+    description: "Custom approved company description.",
+  }, defaults);
+  assert.equal(previous.title, defaults.title);
+  assert.ok(previous.title.includes("NextEdge Access Solutions"));
+  assert.ok(previous.title.length <= 60, "homepage title should fit in Google's results");
+  assert.equal(previous.description, "Custom approved company description.");
 });

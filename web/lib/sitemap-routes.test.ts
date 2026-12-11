@@ -14,6 +14,7 @@ describe("static sitemap destinations", () => {
       `${origin}/services`,
       `${origin}/store`,
       `${origin}/our-clients`,
+      `${origin}/contact`,
       `${origin}/locations/marilao-bulacan`,
       `${origin}/services/rope-access`,
       `${origin}/services/wind-turbine`,
@@ -59,11 +60,10 @@ describe("static sitemap destinations", () => {
     expect(html).toContain('href="/services/offshore-onshore"');
   });
 
-  it("does not advertise homepage section aliases as separate indexable pages", () => {
+  it("does not advertise redirected homepage aliases as separate indexable pages", () => {
     for (const section of [
       "home",
       "partners",
-      "contact",
     ]) {
       expect(urls).not.toContain(`${origin}/${section}`);
     }

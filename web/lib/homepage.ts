@@ -112,7 +112,8 @@ export async function renderHomepage(serviceId?: string | null): Promise<string>
   // Normalize legacy section fragments to dedicated, crawlable public routes.
   // Fragments are client-only and never reach the server, so this compatibility
   // redirect must run in the browser. Keep query parameters and replace history.
-  const legacyRedirect = `<script>(function(){var routes={hero:"/home",about:"/about",services:"/services",store:"/store",partners:"/partners",contact:"/contact"};function normalize(){var key=window.location.hash.slice(1).toLowerCase();var target=routes[key];if(!target)return;if(window.location.pathname!==target){window.location.replace(target+window.location.search);return;}window.history.replaceState(null,"",target+window.location.search);}window.addEventListener("hashchange",normalize);normalize();})();</script>`;
+  // #hero and #partners stay on the homepage: /home and /partners now redirect to "/".
+  const legacyRedirect = `<script>(function(){var routes={about:"/about",services:"/services",store:"/store",contact:"/contact"};function normalize(){var key=window.location.hash.slice(1).toLowerCase();var target=routes[key];if(!target)return;if(window.location.pathname!==target){window.location.replace(target+window.location.search);return;}window.history.replaceState(null,"",target+window.location.search);}window.addEventListener("hashchange",normalize);normalize();})();</script>`;
   html = html.replace("</body>", legacyRedirect + "</body>");
   // Public client showcase: render on the homepage for all visitors, with no account requirement.
   const clientShowcase = `
