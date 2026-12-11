@@ -29,6 +29,10 @@ export type ServicePage = {
   /** Project experience relevant to this service. */
   experience: string[];
   testimonial?: { quote: string; author: string };
+  /** Extra content sections shown under "What we do", each with its own H2. */
+  sections?: { heading: string; paragraphs: string[]; points?: string[] }[];
+  /** Courses described with schema.org Course markup (training page). */
+  courses?: { name: string; description: string }[];
   faqs: { q: string; a: string }[];
   /** Pre-filled in the quote form's service field and the email subject. */
   enquiryLabel: string;
@@ -258,13 +262,13 @@ export const SERVICE_PAGES: ServicePage[] = [
   },
   {
     id: "training",
-    title: "Rope Access & Work-at-Height Training Philippines | NEAS",
-    h1: "Rope Access and Work-at-Height Training in the Philippines",
+    title: "IRATA & Working at Heights Training Philippines | NEAS",
+    h1: "IRATA Rope Access and Working at Heights Training in the Philippines",
     metaDescription:
-      "Rope access, work-at-height, rescue and PPE inspection training enquiries, plus consultancy and height-safety equipment. Confirm course approvals with NEAS.",
-    eyebrow: "Training · Consultancy · Certified PPE",
+      "IRATA rope access training (Levels 1 to 3) and working at heights training in the Philippines, plus rope rescue and PPE inspection courses from NEAS.",
+    eyebrow: "IRATA member training company · Work at height · Rope rescue",
     intro:
-      "NEAS trains and equips teams to work at height safely, with courses taught by working rope access technicians and certified PPE from leading brands.",
+      "NEAS is an IRATA member training company based in Marilao, Bulacan. We run our own IRATA rope access courses and working at heights (WAH) training for crews who work on roofs, facades, towers and industrial sites. Courses are taught by working rope access technicians, and certified PPE is available from the NEAS store.",
     scope: [
       "Rope access training, IRATA/SPRAT levels 1, 2 and 3",
       "Work at height (WAH) training",
@@ -273,6 +277,56 @@ export const SERVICE_PAGES: ServicePage[] = [
       "Met mast tower and telecom tower training",
       "Rope access, met mast and telecom consultancy",
       "Certified PPE from Skylotec, Singing Rock, Cousin Trestec, SMC, Climbing Technology, FallProtec, Harken and KStrong",
+    ],
+    sections: [
+      {
+        heading: "Working at heights training",
+        paragraphs: [
+          "Working at heights training is for anyone whose job puts them at risk of a fall: construction and facade crews, maintenance staff, tower and telecom technicians, and the supervisors and safety officers who plan the work.",
+          "The course covers how to plan work at height, choose and check the right equipment, and respond if something goes wrong. Contact the team with your headcount and site, and they will confirm the course content and schedule for your crew.",
+        ],
+        points: [
+          "Spotting fall hazards and planning the work",
+          "Choosing, inspecting and wearing harnesses and lanyards",
+          "Anchor points, lifelines and fall arrest systems",
+          "Working safely on ladders, roofs, platforms and edges",
+          "Rescue planning if a worker falls",
+        ],
+      },
+      {
+        heading: "IRATA rope access training",
+        paragraphs: [
+          "As an IRATA member training company, NEAS runs its own IRATA rope access courses at Level 1, Level 2 and Level 3. Level 1 is the starting point for new technicians. Technicians move up to Level 2 and Level 3 once they have the experience and logged hours that IRATA requires.",
+          "Each course ends with an assessment under the IRATA scheme. Ask the team for the next course dates and what to bring.",
+        ],
+      },
+      {
+        heading: "Rope rescue, PPE inspection and tower courses",
+        paragraphs: [
+          "NEAS also runs rope rescue training, PPE inspection training, and training for met mast tower and telecom tower work. Employers can combine courses for a crew, and the team can advise on height-safety consultancy for your site.",
+        ],
+      },
+    ],
+    courses: [
+      {
+        name: "IRATA Rope Access Training (Levels 1, 2 and 3)",
+        description:
+          "IRATA rope access courses at Level 1, Level 2 and Level 3, run by NEAS as an IRATA member training company in the Philippines.",
+      },
+      {
+        name: "Working at Heights (WAH) Training",
+        description:
+          "Training for workers and supervisors who work at height: hazard spotting, planning, harnesses and lanyards, anchor points, fall arrest and rescue planning.",
+      },
+      {
+        name: "Rope Rescue Training",
+        description: "Rope rescue training for rope access and work-at-height teams.",
+      },
+      {
+        name: "PPE Inspection Training",
+        description:
+          "Training on inspecting height-safety and rope access PPE such as harnesses, ropes, connectors and descenders.",
+      },
     ],
     industries: [
       "Construction and facade contractors",
@@ -290,6 +344,18 @@ export const SERVICE_PAGES: ServicePage[] = [
       author: "Jesus Torrelino",
     },
     faqs: [
+      {
+        q: "Do you run IRATA training in the Philippines?",
+        a: "Yes. NEAS is an IRATA member training company and runs its own IRATA rope access courses at Levels 1, 2 and 3. Contact the team for the next course dates.",
+      },
+      {
+        q: "What is working at heights training?",
+        a: "Working at heights (WAH) training teaches workers how to plan tasks where they could fall, and how to choose, check and use fall protection equipment such as harnesses, lanyards, anchor points and lifelines.",
+      },
+      {
+        q: "Who needs working at heights training?",
+        a: "Anyone whose work puts them at risk of a fall, such as roofers, facade and window crews, maintenance staff, tower technicians, and the supervisors who plan that work. Ask the team which course fits your crew.",
+      },
       {
         q: "Which rope access levels do you train?",
         a: "NEAS offers rope access training for IRATA/SPRAT levels 1, 2 and 3, as well as work at height, rope rescue and PPE inspection courses.",

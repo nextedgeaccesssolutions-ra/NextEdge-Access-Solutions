@@ -87,6 +87,19 @@ function jsonLd(page: ServicePage) {
         })),
       },
     },
+    ...(page.courses ?? []).map(course => ({
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: course.name,
+      description: course.description,
+      url,
+      inLanguage: "en",
+      provider: {
+        "@type": "Organization",
+        name: "NextEdge Access Solutions (NEAS) OPC",
+        sameAs: ORIGIN,
+      },
+    })),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -199,6 +212,25 @@ export default async function ServicePageView({
             </p>
           </div>
         </div>
+        {page.sections && page.sections.length > 0 && (
+          <div className="wrap extra">
+            {page.sections.map(section => (
+              <article key={section.heading}>
+                <h2>{section.heading}</h2>
+                {section.paragraphs.map(text => (
+                  <p key={text}>{text}</p>
+                ))}
+                {section.points && (
+                  <ul className="ticks">
+                    {section.points.map(point => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="band alt">
@@ -302,6 +334,9 @@ export default async function ServicePageView({
         .neas-svc .ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
         .neas-svc .ticks li{padding-left:28px;position:relative;line-height:1.55}
         .neas-svc .ticks li:before{content:"";position:absolute;left:0;top:.45em;width:14px;height:8px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+        .neas-svc .extra{display:grid;gap:36px;margin-top:48px;padding-top:40px;border-top:1px solid rgba(255,255,255,.12)}
+        .neas-svc .extra article{max-width:860px}
+        .neas-svc .extra .ticks{margin-top:16px}
         .neas-svc .chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
         .neas-svc .chips li{border:1px solid rgba(235,192,126,.45);border-radius:999px;padding:8px 14px;font-size:14px}
         .neas-svc blockquote{margin:30px 0 0;padding:22px 24px;border-left:3px solid var(--gold);background:rgba(255,255,255,.04);border-radius:0 8px 8px 0;max-width:760px}
