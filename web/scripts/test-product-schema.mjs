@@ -20,3 +20,19 @@ test("leaves out brand and mpn instead of sending blanks", () => {
     assert.equal("sku" in ld, false);
   }
 });
+test("includes the actual product description and technical features", () => {
+  const ld = JSON.parse(JSON.stringify(productJsonLd({
+    ...base,
+    description: "Mechanical rope ascender with integrated pulley.",
+    features: "For compatible rope systems.\nFollow manufacturer instructions.",
+  })));
+  assert.equal(
+    ld.description,
+    "Mechanical rope ascender with integrated pulley.\n\nFor compatible rope systems.\nFollow manufacturer instructions.",
+  );
+});
+
+test("omits description when the product has no description or features", () => {
+  const ld = JSON.parse(JSON.stringify(productJsonLd(base)));
+  assert.equal("description" in ld, false);
+});

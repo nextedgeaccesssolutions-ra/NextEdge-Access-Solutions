@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await findOrRedirect((await params).id);
-  const ld = productJsonLd({ id: p.id, name: p.name, code: p.code, category: p.category, price: p.price, brand: p.brand, image: abs(p.image) });
+  const ld = productJsonLd({ id: p.id, name: p.name, code: p.code, category: p.category, price: p.price, brand: p.brand, description: p.description, features: p.features, image: abs(p.image) });
   return <div className="wrap" style={{ padding: "36px 20px", maxWidth: 980 }}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
     <a href="/store" className="muted" style={{ fontSize: 14 }}>← Back to Online Store</a>
