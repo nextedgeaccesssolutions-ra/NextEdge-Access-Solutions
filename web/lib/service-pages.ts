@@ -270,7 +270,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     intro:
       "NEAS is an IRATA member training company based in Marilao, Bulacan. We run our own IRATA rope access courses and working at heights (WAH) training for crews who work on roofs, facades, towers and industrial sites. Courses are taught by working rope access technicians, and certified PPE is available from the NEAS store.",
     scope: [
-      "Rope access training, IRATA/SPRAT levels 1, 2 and 3",
+      "IRATA rope access training, levels 1, 2 and 3",
       "Work at height (WAH) training",
       "Rope rescue training",
       "PPE inspection training",
@@ -358,7 +358,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
       {
         q: "Which rope access levels do you train?",
-        a: "NEAS offers rope access training for IRATA/SPRAT levels 1, 2 and 3, as well as work at height, rope rescue and PPE inspection courses.",
+        a: "NEAS offers IRATA rope access training at levels 1, 2 and 3, as well as work at height, rope rescue and PPE inspection courses.",
       },
       {
         q: "Can you train our whole team on site?",
