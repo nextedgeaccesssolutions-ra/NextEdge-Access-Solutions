@@ -10,12 +10,15 @@ const aboutPage = read("../app/about/page.tsx");
 const servicesDirectory = read("../app/services/page.tsx");
 const storePage = read("../app/store/page.tsx");
 
+const sectionPage = read("../lib/section-page.ts");
+const legacyRedirects = read("../lib/legacy-redirects.mjs");
+
+// Sections with their own page: the homepage links to the route and the
+// legacy #fragment handler sends old links there.
 const legacyRoutes = {
-  hero: "/home",
   about: "/about",
   services: "/services",
   store: "/store",
-  partners: "/partners",
   contact: "/contact",
 };
 
@@ -25,9 +28,23 @@ for (const [fragment, destination] of Object.entries(legacyRoutes)) {
   assert.ok(!homepage.includes('href="#' + fragment + '"'), "legacy href remains for #" + fragment);
 }
 
-for (const slug of ["home", "partners", "contact"]) {
-  assert.ok(routeHandler.includes(slug + ": {"), "Next.js route handler is missing /" + slug);
+// /home and /partners duplicated the homepage, so they redirect to "/" and the
+// homepage links to "/" and "/#partners" instead.
+assert.ok(homepage.includes('href="/"'), "homepage logo must link to /");
+assert.ok(homepage.includes('href="/#partners"'), "homepage must link to the partners section on /");
+for (const route of ["/home", "/partners"]) {
+  assert.ok(!homepage.includes('href="' + route + '"'), "homepage still links to redirected " + route);
+  assert.ok(legacyRedirects.includes('["' + route + '", "/"]'), route + " must redirect to the homepage");
 }
+for (const fragment of ["hero", "partners"]) {
+  assert.ok(!homepageRenderer.includes(fragment + ':"/'), "#" + fragment + " must stay on the homepage, not redirect to a removed route");
+}
+
+assert.ok(routeHandler.includes("contact: {"), "Next.js route handler is missing /contact");
+for (const slug of ["home", "partners"]) {
+  assert.ok(!routeHandler.includes(slug + ": {"), "/" + slug + " is redirected and must not be served by the route handler");
+}
+assert.ok(sectionPage.includes('contact: "/contact"'), "/contact must declare itself canonical");
 assert.ok(!routeHandler.includes("about: {"), "dedicated About page must not use the generic section route");
 assert.ok(!routeHandler.includes("services: {"), "legacy dynamic section route must not shadow the services directory");
 assert.ok(aboutPage.includes('canonical: "/about"'), "About page must declare its own canonical URL");
@@ -40,7 +57,8 @@ assert.ok(servicesDirectory.includes("SERVICE_PAGES"), "services directory must 
 for (const route of ["/", "/about", "/services", "/store", "/our-clients", "/privacy-policy"]) {
   assert.ok(sitemap.includes("${origin}" + route), "sitemap route helper is missing " + route);
 }
-for (const obsolete of ["/partners", "/contact"]) {
+assert.ok(sitemap.includes("${origin}/contact"), "self-canonical /contact must be in the sitemap");
+for (const obsolete of ["/partners", "/home"]) {
   assert.ok(!sitemap.includes("`${origin}" + obsolete + "`"), "obsolete route remains in sitemap: " + obsolete);
 }
 

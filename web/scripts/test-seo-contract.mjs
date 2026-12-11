@@ -20,7 +20,7 @@ assert.match(layout, /across the Philippines/, "homepage metadata must state the
 assert.doesNotMatch(layout, /Based in Cebu|rope access Cebu/i, "stale Cebu location targeting must not return");
 assert.match(layout, /rope access Bulacan/i, "local SEO terms must match the verified base location");
 assert.match(settings, /canonical:\s*"https:\/\/www\.nextedge-access-solutions\.com\//, "default canonical setting must match metadataBase");
-assert.ok(settings.includes('title: "Rope Access & Industrial Services Philippines | NEAS"'), "default homepage title must lead with the primary service and market");
+assert.ok(settings.includes('title: "Rope Access Services Philippines | NextEdge Access Solutions"'), "default homepage title must lead with the primary service and market and name the company");
 assert.match(settings, /robotsIndex:\s*true/, "default SEO configuration must remain indexable");
 assert.ok(nextConfig.includes('{ source: "/collections/all", destination: "/store", permanent: true }'), "legacy Shopify collection URL must permanently redirect to the current store");
 assert.match(heroCarousel, /Rope Access & Industrial Services Across the Philippines/, "default homepage hero must expose the primary service and national market");

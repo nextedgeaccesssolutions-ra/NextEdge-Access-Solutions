@@ -23,6 +23,13 @@ test("managed hero backgrounds expose accessible names and defer later slide ima
   assert.match(markup, /role="img" aria-label="Wind turbines supported by specialist rope access services"/);
   assert.match(markup, /aria-hidden="false"/);
   assert.match(markup, /aria-hidden="true"/);
-  assert.match(markup, /style="background-image:url/);
-  assert.ok(markup.includes('data-bg="/img/hero-oilrig.webp"'));
+  assert.ok(!markup.includes("background-image"), "no slide image may load before the page's load event");
+  assert.ok(markup.includes('data-bg="/img/hero-wind.webp" data-bg-mobile="/img/hero-wind-m.webp"'));
+  assert.ok(markup.includes('data-bg="/img/hero-oilrig.webp" data-bg-mobile="/img/hero-oilrig-m.webp"'));
+});
+
+test("uploaded hero images have no phone-sized copy", () => {
+  const markup = renderHeroSlidesMarkup([{ ...DEFAULT_HERO_SLIDES[0], image: "/api/img/abc123" }]);
+  assert.ok(markup.includes('data-bg="/api/img/abc123"'));
+  assert.ok(!markup.includes("data-bg-mobile"));
 });

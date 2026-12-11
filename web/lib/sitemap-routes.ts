@@ -3,8 +3,8 @@ import { SERVICE_PAGES } from "./service-pages";
 /**
  * Public routes that represent distinct, self-canonical pages.
  * The About page, services directory and each service detail page are
- * separate, crawlable destinations. Legacy partners and contact URLs
- * remain section views and are intentionally omitted.
+ * separate, crawlable destinations. /contact declares itself canonical, so it
+ * is listed too. /home and /partners redirect to the homepage and are omitted.
  */
 export function getStaticSitemapEntries(origin: string, now: Date) {
   return [
@@ -13,6 +13,7 @@ export function getStaticSitemapEntries(origin: string, now: Date) {
     { url: `${origin}/services`, lastModified: now, priority: 0.95 },
     { url: `${origin}/store`, lastModified: now, priority: 0.9 },
     { url: `${origin}/our-clients`, lastModified: now, priority: 0.8 },
+    { url: `${origin}/contact`, lastModified: now, priority: 0.8 },
     { url: `${origin}/locations/marilao-bulacan`, lastModified: now, priority: 0.9 },
     ...SERVICE_PAGES.map(p => ({
       url: `${origin}/services/${p.id}`,

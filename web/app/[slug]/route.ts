@@ -1,18 +1,6 @@
 import { renderHomepage } from "@/lib/homepage";
 
 const publicPages = {
-  home: {
-    section: "hero",
-    title: "NextEdge Access Solutions | Rope Access Philippines",
-    description: "NextEdge Access Solutions provides rope access, work-at-height, inspection, maintenance, training, and PPE solutions across the Philippines.",
-    canonicalPath: "/",
-  },
-  partners: {
-    section: "partners",
-    title: "NEAS Partners | NextEdge Access Solutions",
-    description: "Learn about the partner network and industry collaborations supporting NextEdge Access Solutions.",
-    canonicalPath: "/partners",
-  },
   contact: {
     section: "contact",
     title: "Contact NEAS | NextEdge Access Solutions",

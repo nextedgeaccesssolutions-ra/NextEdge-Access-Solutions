@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { listProducts } from "@/lib/db";
 import ShareBar from "@/components/ShareBar";
 
@@ -7,6 +7,25 @@ export const dynamic = "force-dynamic";
 const ORIGIN = "https://www.nextedge-access-solutions.com";
 const peso = (n: number) => "₱" + Math.round(n).toLocaleString("en-PH");
 async function find(id: string) { return (await listProducts().catch(() => [])).find((p) => p.id === id); }
+
+/**
+ * Product IDs change when the catalogue is re-imported, and Google still sends
+ * visitors to old IDs (for example /store/p/s6d9dea72b0). Send those to the store
+ * with a permanent redirect instead of a "not found" page, but only when the
+ * catalogue actually loaded: a database error must never become a cached 308.
+ */
+async function findOrRedirect(id: string) {
+  let products: Awaited<ReturnType<typeof listProducts>>;
+  try {
+    products = await listProducts();
+  } catch {
+    notFound();
+  }
+  const product = products.find((p) => p.id === id);
+  if (product) return product;
+  if (products.length > 0) permanentRedirect("/store");
+  notFound();
+}
 const abs = (img: string) => (img ? (img.startsWith("/") ? ORIGIN + img : img) : ORIGIN + "/img/hero-city.jpg");
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -21,8 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const p = await find((await params).id);
-  if (!p) notFound();
+  const p = await findOrRedirect((await params).id);
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.code || undefined, category: p.category, image: abs(p.image),
     offers: { "@type": "Offer", priceCurrency: "PHP", price: p.price, availability: "https://schema.org/InStock", url: `${ORIGIN}/store/p/${p.id}`, seller: { "@type": "Organization", name: "NextEdge Access Solutions (NEAS) OPC", url: ORIGIN } } };
   return <div className="wrap" style={{ padding: "36px 20px", maxWidth: 980 }}>

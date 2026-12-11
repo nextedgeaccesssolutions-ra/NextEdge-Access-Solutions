@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07131d;color:#e8edf5}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.sp-img{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:4px}.sp-img img{width:100%;height:100%;object-fit:contain}.sm-img{display:block;max-width:100%;max-height:260px;margin:0 auto 10px;object-fit:contain}.sm-pricerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sm-share{border:0;background:#f97316;color:#fff;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}.sm-sharebox{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sm-sharebox a,.sm-sharebox button{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;color:#0f172a;text-decoration:none;cursor:pointer}
 a.service-more{text-decoration:none}
 a.service-more:hover,a.service-more:focus-visible{text-decoration:underline}
-</style><link rel="stylesheet" href="/mobile.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+</style><link rel="stylesheet" href="/mobile.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="/img/hero-city-m.webp" media="(max-width:768px)" fetchpriority="high"><link rel="preload" as="image" href="/img/hero-city.webp" media="(min-width:769px)" fetchpriority="high"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -37,6 +37,7 @@ button{cursor:pointer;font-family:inherit}
 /* HERO */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding-top:64px;overflow:hidden}
 .hero-bg{position:absolute;inset:0;background-image:url('/img/hero-city.webp');background-size:cover;background-position:center 30%;filter:brightness(0.32) saturate(0.8)}
+@media(max-width:768px){.hero-bg{background-image:url('/img/hero-city-m.webp')}}
 .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(7,9,15,0.72) 40%,transparent 100%),linear-gradient(to top,rgba(7,9,15,0.85) 0%,transparent 55%)}
 .hero-content{position:relative;z-index:1;max-width:660px;padding-block:80px}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
@@ -547,7 +548,6 @@ body{background:var(--bg);color:var(--fg)}
 </head><body>
 <title>NextEdge Access Solutions</title>
 <meta name="description" content="NEAS — IRATA-certified rope access, NDT inspection, industrial maintenance and height safety solutions across Asia. Based in the Philippines.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 
 
 
@@ -557,7 +557,7 @@ body{background:var(--bg);color:var(--fg)}
 <header class="site-header">
   <div class="container">
     <nav class="nav-inner">
-      <a class="nav-logo" href="/home">
+      <a class="nav-logo" href="/">
         <img src="/img/83c162b165ae.webp" alt="NEAS Logo">
         <div class="nav-logo-text">NEXTEDGE<span>Access Solutions. NEAS OPC</span></div>
       </a>
@@ -566,7 +566,7 @@ body{background:var(--bg);color:var(--fg)}
         <li><a href="/services">Services</a></li>
         
         <li><a href="/store">Online Store</a></li>
-        <li><a href="/partners">Partners</a></li>
+        <li><a href="/#partners">Partners</a></li>
         <li><a href="/our-clients">Our Clients</a></li>
         <li><a href="/contact">Contact</a></li>
         <li class="acct-li"><button type="button" class="acct-btn" id="acct-login">Log in</button></li>
@@ -579,7 +579,7 @@ body{background:var(--bg);color:var(--fg)}
       <a href="/store" class="mm-store">🛒 Online Store</a>
       <a href="/about">About</a>
       <a href="/services">Services</a>
-      <a href="/partners">Partners</a>
+      <a href="/#partners">Partners</a>
       <a href="/our-clients">Our Clients</a>
       <a href="/contact">Contact</a>
       <a href="#" class="mm-acct" data-acct="acct-login">Log in</a>
@@ -590,7 +590,7 @@ body{background:var(--bg);color:var(--fg)}
 </header>
 
 <section class="hero" id="hero"><div class="hero-vid-label on">High-Rise Facades</div>
-  <div class="hero-bg"><div class="hero-slides"><div class="hero-slide" data-label="Wind Turbines" style="background-image:url('/img/hero-wind.webp')"></div><div class="hero-slide" data-label="Offshore Oil Rigs" data-bg="/img/hero-oilrig.webp"></div><div class="hero-slide" data-label="Telecom Towers" data-bg="/img/hero-telecom.webp"></div><div class="hero-slide" data-label="Met Mast Towers" data-bg="/img/hero-metmast.webp"></div><div class="hero-slide" data-label="Bridges" data-bg="/img/hero-bridge.webp"></div><div class="hero-slide" data-label="Power Plants" data-bg="/img/hero-power.webp"></div></div></div><div class="hero-carousel-controls" role="group" aria-label="Homepage hero carousel"><button type="button" id="hero-carousel-prev" aria-label="Previous hero slide" aria-controls="hero">‹</button><div id="hero-carousel-dots" class="hero-carousel-dots" role="group" aria-label="Choose homepage hero slide"></div><button type="button" id="hero-carousel-next" aria-label="Next hero slide" aria-controls="hero">›</button></div><div class="neas-fog"><i></i><i></i><i></i><i></i></div>
+  <div class="hero-bg"><div class="hero-slides"><div class="hero-slide" data-label="Wind Turbines" data-bg="/img/hero-wind.webp" data-bg-mobile="/img/hero-wind-m.webp"></div><div class="hero-slide" data-label="Offshore Oil Rigs" data-bg="/img/hero-oilrig.webp" data-bg-mobile="/img/hero-oilrig-m.webp"></div><div class="hero-slide" data-label="Telecom Towers" data-bg="/img/hero-telecom.webp" data-bg-mobile="/img/hero-telecom-m.webp"></div><div class="hero-slide" data-label="Met Mast Towers" data-bg="/img/hero-metmast.webp" data-bg-mobile="/img/hero-metmast-m.webp"></div><div class="hero-slide" data-label="Bridges" data-bg="/img/hero-bridge.webp" data-bg-mobile="/img/hero-bridge-m.webp"></div><div class="hero-slide" data-label="Power Plants" data-bg="/img/hero-power.webp" data-bg-mobile="/img/hero-power-m.webp"></div></div></div><div class="hero-carousel-controls" role="group" aria-label="Homepage hero carousel"><button type="button" id="hero-carousel-prev" aria-label="Previous hero slide" aria-controls="hero">‹</button><div id="hero-carousel-dots" class="hero-carousel-dots" role="group" aria-label="Choose homepage hero slide"></div><button type="button" id="hero-carousel-next" aria-label="Next hero slide" aria-controls="hero">›</button></div><div class="neas-fog"><i></i><i></i><i></i><i></i></div>
         <div class="hero-smoke"><span></span></div>
   <div class="container">
     <div class="hero-content">
@@ -920,7 +920,7 @@ body{background:var(--bg);color:var(--fg)}
       </div>
       <div class="footer-links">
         <div class="footer-col"><h4>Services</h4><ul><li><a href="/services/rope-access">Rope Access &amp; Facade</a></li><li><a href="/services/ndt-inspection">NDT Inspection</a></li><li><a href="/services/coatings">Blasting &amp; Painting</a></li><li><a href="/services/metmast-telecom">Wind &amp; Met Mast</a></li><li><a href="/services/metmast-telecom">Telecom Tower</a></li><li><a href="/services/training">Training &amp; PPE</a></li><li><a href="/services/wind-turbine">Wind Turbine</a></li></ul></div>
-        <div class="footer-col"><h4>Company</h4><ul><li><a href="/about">About Us</a></li><li><a href="/partners">Partners</a></li><li><a href="#team">Team</a></li><li><a href="/contact">Contact</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/about">About Us</a></li><li><a href="/#partners">Partners</a></li><li><a href="#team">Team</a></li><li><a href="/contact">Contact</a></li></ul></div>
       </div>
       <div class="footer-emergency">
         <p>🚨 24/7 Emergency</p>
@@ -1127,7 +1127,8 @@ var state=0,timer=null,count=names.length;
 if(!slides.length||!label)return;
 
 // Later backgrounds load after the first page view; manual navigation remains available with reduced motion.
-function lazyBg(){slides.forEach(function(el){if(el.dataset.bg){el.style.backgroundImage="url('"+el.dataset.bg+"')";delete el.dataset.bg;}});}
+var phone=window.matchMedia&&window.matchMedia('(max-width:768px)').matches;
+function lazyBg(){slides.forEach(function(el){var src=(phone&&el.dataset.bgMobile)||el.dataset.bg;if(src){el.style.backgroundImage="url('"+src+"')";delete el.dataset.bg;delete el.dataset.bgMobile;}});}
 if(document.readyState==='complete')lazyBg();else window.addEventListener('load',lazyBg,{once:true});
 
 function setActive(index){
