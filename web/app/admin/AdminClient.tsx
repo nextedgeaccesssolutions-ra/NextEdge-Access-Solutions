@@ -24,6 +24,7 @@ type Prod = {
   category_override: string | null;
   dealer_price_sheet: number | null;
   dealer_override: number | null;
+  brand: string;
 };
 type Order = {
   id: number;
@@ -150,6 +151,26 @@ function ItemCell({
       setBusy(false);
     }
   }
+  // Brand is admin-owned (the sheet has no brand column), so there is no sheet
+  // value to fall back to: clearing the box removes the brand.
+  async function saveBrand(next: string) {
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/products/${p.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ brand: next }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Could not save.");
+      onSaved({ brand: next });
+      flash(next ? "Brand saved ✓" : "Brand cleared ✓");
+    } catch (e) {
+      flash((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const box = { width: "100%", fontSize: 13, marginBottom: 4 } as const;
   return (
     <div style={{ minWidth: 240 }}>
@@ -200,6 +221,19 @@ function ItemCell({
           }}
         />
       </div>
+      <input
+        className="input"
+        style={box}
+        disabled={busy}
+        maxLength={100}
+        defaultValue={p.brand}
+        placeholder="Brand (e.g. the maker's name)"
+        aria-label={"Brand for " + p.name}
+        onBlur={e => {
+          const v = e.target.value.trim();
+          if (v !== p.brand) saveBrand(v);
+        }}
+      />
       {(p.name_override ?? p.code_override ?? p.category_override) != null && (
         <span className="muted" style={{ fontSize: 11 }}>
           Edited here — the sheet sync will not overwrite it. Clear a box to go

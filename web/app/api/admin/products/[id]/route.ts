@@ -27,6 +27,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   if ("description" in b) await sql`update products set description = ${String(b.description ?? "").slice(0, 4000) || null} where id = ${id}`;
   if ("features" in b) await sql`update products set features = ${String(b.features ?? "").slice(0, 8000) || null} where id = ${id}`;
+  if ("brand" in b) {
+    const v = String(b.brand ?? "").trim().slice(0, 100);
+    await sql`update products set brand = ${v || null} where id = ${id}`;
+  }
   if ("specsUrl" in b) {
     const u = String(b.specsUrl ?? "").trim();
     if (u && !/^https?:\/\/\S+$/i.test(u) && !u.startsWith("/")) return bad("Technical specs link must start with https://");
