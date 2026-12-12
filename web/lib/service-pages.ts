@@ -76,6 +76,34 @@ export const SERVICE_PAGES: ServicePage[] = [
       "Princess Noura University, Saudi Arabia",
       "Zigzag Tower, Qatar",
     ],
+    sections: [
+      {
+        heading: "Rope access contractor for facade inspection and maintenance",
+        paragraphs: [
+          "NEAS provides rope access services for building owners, property managers, facade contractors and facilities teams that need technicians to reach elevated or restricted areas. Typical scopes include facade condition checks, window and glass cleaning, sealant replacement, waterproofing support, AAMA water-leak testing, repainting and selected facade repair works.",
+          "Before mobilization, the work scope is reviewed against the building layout, access and anchor arrangements, site rules, weather exposure and the required exclusion zone. The proposed method, equipment and crew requirements are then aligned with the client and site team."
+        ],
+        points: [
+          "High-rise facade inspection, cleaning and maintenance",
+          "Sealant, waterproofing and AAMA leak-testing support",
+          "Glass, aluminium frame and ACP-related works",
+          "Roof, gutter and difficult-to-reach building maintenance"
+        ]
+      },
+      {
+        heading: "A practical alternative to scaffolding for selected work-at-height scopes",
+        paragraphs: [
+          "Rope access can reduce the time and space needed to reach a work area compared with installing extensive scaffolding or mobilising a gondola or crane. It is particularly useful for localized inspection, maintenance and repair where the structure and site conditions allow a rope access method.",
+          "Rope access is not automatically the right solution for every task. NEAS reviews the work area, rescue arrangements, environmental conditions and project requirements before confirming whether the method is suitable."
+        ]
+      },
+      {
+        heading: "Serving commercial and industrial clients across the Philippines",
+        paragraphs: [
+          "NEAS is based in Marilao, Bulacan and can discuss facade and rope access requirements across Metro Manila, Luzon, Visayas and Mindanao, subject to project scope, mobilization and resource availability. For a quotation, provide the site location, building height, photographs, work description and preferred schedule."
+        ]
+      }
+    ],
     testimonial: {
       quote:
         "We needed urgent facade repairs on a high-rise building, and NEAS responded quickly with a cost-effective rope access solution.",
