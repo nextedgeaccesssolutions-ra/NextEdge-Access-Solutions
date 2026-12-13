@@ -39,18 +39,18 @@
     "@opennextjs/cloudflare": "^1.20.20",
     "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^3.0.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "ipaddr.js": "^2.5.0",
-    "jose": "^6.2.19",
-    "next": "^16.5.0",
-    "postgres": "^4.2.0",
+    "jose": "^6.3.1",
+    "next": "^16.5.1",
+    "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "typescript": "^7.0.2",
-    "wrangler": "^4.172.0"
+    "wrangler": "^4.173.1"
   }
 }
