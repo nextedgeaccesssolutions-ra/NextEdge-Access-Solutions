@@ -35,11 +35,9 @@ function replaceMeta(html: string, expression: RegExp, value: string): string {
 /**
  * Section routes that are pages in their own right. They declare themselves as
  * canonical (with a matching hreflang link) so Google indexes them, instead of
- * pointing at the homepage. A canonical to "/" alongside a self hreflang is the
- * "conflicting hreflang" error Semrush reported on /contact.
+ * pointing at the homepage. The contact URL is handled by a permanent redirect.
  */
 const SELF_CANONICAL_PATH: Partial<Record<NeasSectionRoute, string>> = {
-  contact: "/contact",
 };
 
 function applySelfCanonical(html: string, path: string): string {
