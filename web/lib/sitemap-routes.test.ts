@@ -5,7 +5,8 @@ describe("static sitemap destinations", () => {
   const origin = "https://www.nextedge-access-solutions.com";
   const now = new Date("2026-11-17T00:00:00.000Z");
   const entries = getStaticSitemapEntries(origin, now);
-  const urls = entries.map(entry => entry.url);\n  expect(urls).not.toContain(`${origin}/contact`);
+  const urls = entries.map(entry => entry.url);
+  expect(urls).not.toContain(`${origin}/contact`);
 
   it("includes the distinct public pages that declare their own canonical URLs", () => {
     expect(urls).toEqual([
