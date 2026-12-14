@@ -78,3 +78,23 @@ test("shared product route renders the server-generated buyer content sections",
   assert.match(page, /Before you order/);
   assert.match(page, /orderingGuidance/);
 });
+
+import { buildProductMetaDescription, buildProductMetaTitle } from "../lib/product-metadata.ts";
+
+test("product metadata stays within search snippet length limits for long catalogue names", () => {
+  const products = [
+    { name: "LEGER -Alloy Brilock Gate HMS Carabiner (New)", category: "Carabiners" },
+    { name: "TONDO ELECTRICBLUE/ANTHRACITE - Alloy Screw Gate HMS Carabiner (New)", category: "Carabiners" },
+    { name: "Quick Roll Left Hand Ascender with Integrated Pulley", category: "Ascenders" },
+    { name: "150cm – 19.0mm Red Webbing Loops", category: "Anchors & Slings" },
+  ];
+
+  for (const product of products) {
+    const title = buildProductMetaTitle(product.name);
+    const description = buildProductMetaDescription(product.name, product.category);
+    assert.ok(title.length <= 60, `title too long (${title.length}): ${title}`);
+    assert.ok(description.length <= 160, `description too long (${description.length}): ${description}`);
+    assert.match(title, /\\| NEAS$/);
+    assert.match(description, /order online from NEAS Philippines\\.$|…$/);
+  }
+});
