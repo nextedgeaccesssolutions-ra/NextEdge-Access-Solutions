@@ -93,7 +93,7 @@ test("product metadata stays within search snippet length limits for long catalo
     const description = buildProductMetaDescription(product.name, product.category);
     assert.ok(title.length <= 60, `title too long (${title.length}): ${title}`);
     assert.ok(description.length <= 160, `description too long (${description.length}): ${description}`);
-    assert.match(title, /\\| NEAS$/);
-    assert.match(description, /order online from NEAS Philippines\\.$|…$/);
+    assert.ok(title.endsWith(" | NEAS"));
+    assert.ok(description.endsWith("…") || description.endsWith("order online from NEAS Philippines."));
   }
 });
