@@ -1,5 +1,5 @@
 /** Shared, bounded metadata for catalogue product pages. */
-const clean = (value: string) => value.trim().replace(/\\s+/g, " ");
+const clean = (value: string) => value.trim().replace(/\s+/g, " ");
 
 export function buildProductMetaTitle(name: string): string {
   const productName = clean(name);
