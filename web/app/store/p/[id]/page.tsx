@@ -77,7 +77,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
         {p.features && <section aria-labelledby="technical-features">
           <h2 id="technical-features" style={{ fontSize: 18, margin: "18px 0 6px" }}>Technical features</h2>
-          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>{p.features.split("\\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l.replace(/^[-•*]\\s*/, "")}</li>)}</ul>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>{p.features.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l.replace(/^[-•*]\s*/, "")}</li>)}</ul>
         </section>}
 
         {p.specs_url && <p><a className="btn btn-ghost" href={p.specs_url} target="_blank" rel="noopener">📄 View technical specs ↗</a></p>}
