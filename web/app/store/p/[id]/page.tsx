@@ -4,6 +4,7 @@ import { listProducts } from "@/lib/db";
 import ShareBar from "@/components/ShareBar";
 import { productJsonLd } from "@/lib/product-schema";
 import { buildProductPageContent } from "@/lib/product-page-content";
+import { buildProductMetaDescription, buildProductMetaTitle } from "@/lib/product-metadata";
 
 export const dynamic = "force-dynamic";
 const ORIGIN = "https://www.nextedge-access-solutions.com";
@@ -32,13 +33,14 @@ const abs = (img: string) => (img ? (img.startsWith("/") ? ORIGIN + img : img) :
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await find((await params).id);
-  if (!p) return { title: "Product not found — NEAS" };
-  // Keep product intent first and every generated product title within 60 characters.
-  const productTitle = p.name.length > 50 ? `${p.name.slice(0, 50).trimEnd()}…` : p.name;
-  const title = `${productTitle} | NEAS`;
-  const description = `${p.name}${p.code ? ` (code ${p.code})` : ""} · ${p.category}. Genuine height-safety equipment from NextEdge Access Solutions. Order online, pay by bank transfer.`;
+  if (!p) return { title: { absolute: "Product not found | NEAS" } };
+
+  // Absolute bypasses the root layout's "%s | NEAS Philippines" template,
+  // which previously added a second brand suffix and pushed titles past 60 chars.
+  const title = buildProductMetaTitle(p.name);
+  const description = buildProductMetaDescription(p.name, p.category);
   const url = `${ORIGIN}/store/p/${p.id}`;
-  return { title, description, alternates: { canonical: url },
+  return { title: { absolute: title }, description, alternates: { canonical: url },
     openGraph: { title, description, url, type: "website", siteName: "NEAS Online Store", images: [{ url: abs(p.image) }] },
     twitter: { card: "summary_large_image", title, description, images: [abs(p.image)] } };
 }
