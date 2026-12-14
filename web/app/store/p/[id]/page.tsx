@@ -32,7 +32,9 @@ const abs = (img: string) => (img ? (img.startsWith("/") ? ORIGIN + img : img) :
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await find((await params).id);
   if (!p) return { title: "Product not found — NEAS" };
-  const title = `${p.name} — ${peso(p.price)} | NEAS Online Store`;
+  // Keep product intent first and every generated product title within 60 characters.
+  const productTitle = p.name.length > 50 ? `${p.name.slice(0, 50).trimEnd()}…` : p.name;
+  const title = `${productTitle} | NEAS`;
   const description = `${p.name}${p.code ? ` (code ${p.code})` : ""} · ${p.category}. Genuine height-safety equipment from NextEdge Access Solutions. Order online, pay by bank transfer.`;
   const url = `${ORIGIN}/store/p/${p.id}`;
   return { title, description, alternates: { canonical: url },
