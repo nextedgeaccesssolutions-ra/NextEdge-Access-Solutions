@@ -17,7 +17,7 @@ assert.equal(typeof pathToRegexp, "function", "could not load path-to-regexp");
 const matches = (source, path) => pathToRegexp(source, [], { strict: false, sensitive: false, end: true }).test(path);
 const redirectFor = (path) => LEGACY_REDIRECTS.find((rule) => matches(rule.source, path));
 
-const DESTINATIONS = new Set(["/", "/about", "/services", "/store", "/contact", ...serviceIds.map((id) => `/services/${id}`)]);
+const DESTINATIONS = new Set(["/", "/about", "/services", "/store", "/store/harnesses", "/contact", ...serviceIds.map((id) => `/services/${id}`)]);
 
 test("service catalogue is readable", () => {
   assert.ok(serviceIds.includes("rope-access") && serviceIds.includes("metmast-telecom"), "could not read service IDs");
@@ -58,7 +58,10 @@ test("old addresses from Search Console are redirected to the closest page", () 
     "/pages/contact-us": "/contact",
     "/pages/ppe-supplies": "/store",
     "/products/spark": "/store",
-    "/collections/harness": "/store",
+    "/collections/harness": "/store/harnesses",
+    "/collections/harnesses": "/store/harnesses",
+    "/collections/helmets": "/store",
+    "/store/harness": "/store/harnesses",
     "/shop-1": "/store",
     "/anchor-bolts-system/hanger-plate": "/store",
     "/davit-arm-lifeline-system": "/store",
@@ -73,7 +76,7 @@ test("old addresses from Search Console are redirected to the closest page", () 
 test("pages the site still serves are never redirected", () => {
   const live = ["/", "/about", "/services", "/store", "/contact", "/our-clients", "/privacy-policy", "/cookie-policy",
     "/returns-policy", "/locations/marilao-bulacan", "/login", "/cart", "/links", "/admin", "/api/health",
-    "/store/p/s6d9dea72b0", "/store/p/p009", "/sitemap.xml", "/robots.txt", "/llms.txt",
+    "/store/p/s6d9dea72b0", "/store/p/p009", "/store/harnesses", "/sitemap.xml", "/robots.txt", "/llms.txt",
     // Certificate checks are deliberately left alone.
     "/verified-certificates/neas-1-0001", "/pages/certificate-verifier-inspector",
     ...serviceIds.map((id) => `/services/${id}`)];

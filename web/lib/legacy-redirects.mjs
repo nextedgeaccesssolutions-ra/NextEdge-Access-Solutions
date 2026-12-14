@@ -67,12 +67,18 @@ const RULES = [
   ["/shop-1", "/store"],
   ["/pages/ppe-supplies", "/store"],
   ["/products/:path*", "/store"],
+  // The old Shopify harness collection now has a page of its own.
+  ["/collections/harness", "/store/harnesses"],
+  ["/collections/harnesses", "/store/harnesses"],
   ["/collections/:path+", "/store"],
   ["/anchor-bolts-system/:path*", "/store"],
   ["/davit-arm-lifeline-system/:path*", "/store"],
   // Old store category pages, e.g. /store/ropes. A single segment only, so
   // product pages at /store/p/<id> are not affected (bare /store/p was never a page).
-  ["/store/:category", "/store"],
+  // /store/harnesses is a live category page: the singular form goes there, and
+  // the catch-all below must not capture it.
+  ["/store/harness", "/store/harnesses"],
+  ["/store/:category((?!harnesses$)[^/]+)", "/store"],
 ];
 
 /** @type {Redirect[]} */

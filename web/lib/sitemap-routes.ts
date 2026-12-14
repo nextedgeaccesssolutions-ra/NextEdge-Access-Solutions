@@ -12,6 +12,7 @@ export function getStaticSitemapEntries(origin: string, now: Date) {
     { url: `${origin}/about`, lastModified: now, priority: 0.85 },
     { url: `${origin}/services`, lastModified: now, priority: 0.95 },
     { url: `${origin}/store`, lastModified: now, priority: 0.9 },
+    { url: `${origin}/store/harnesses`, lastModified: now, priority: 0.85 },
     { url: `${origin}/our-clients`, lastModified: now, priority: 0.8 },
     { url: `${origin}/contact`, lastModified: now, priority: 0.8 },
     { url: `${origin}/locations/marilao-bulacan`, lastModified: now, priority: 0.9 },

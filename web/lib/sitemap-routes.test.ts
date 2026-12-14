@@ -13,6 +13,7 @@ describe("static sitemap destinations", () => {
       `${origin}/about`,
       `${origin}/services`,
       `${origin}/store`,
+      `${origin}/store/harnesses`,
       `${origin}/our-clients`,
       `${origin}/contact`,
       `${origin}/locations/marilao-bulacan`,
