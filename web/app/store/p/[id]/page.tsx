@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { listProducts } from "@/lib/db";
 import ShareBar from "@/components/ShareBar";
 import { productJsonLd } from "@/lib/product-schema";
+import { buildProductPageContent } from "@/lib/product-page-content";
 
 export const dynamic = "force-dynamic";
 const ORIGIN = "https://www.nextedge-access-solutions.com";
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await findOrRedirect((await params).id);
+  const content = buildProductPageContent(p);
   const ld = productJsonLd({ id: p.id, name: p.name, code: p.code, category: p.category, price: p.price, brand: p.brand, description: p.description, features: p.features, image: abs(p.image) });
   return <div className="wrap" style={{ padding: "36px 20px", maxWidth: 980 }}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
@@ -60,9 +62,37 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <div style={{ fontSize: 30, fontWeight: 800, margin: "8px 0 14px" }}>{peso(p.price)}</div>
         <a className="btn btn-primary" href={`/store?p=${p.id}`} style={{ background: "#15803d" }}>Buy now in Online Store</a>
         <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Prices in PHP. Payment by bank transfer to Security Bank. Stock confirmed after payment.</p>
-        {p.description && <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{p.description}</p>}
-        {p.features && <><h3 style={{ fontSize: 15, margin: "14px 0 6px" }}>Technical features</h3><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>{p.features.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l.replace(/^[-•*]\s*/, "")}</li>)}</ul></>}
+
+        <section aria-labelledby="product-overview">
+          <h2 id="product-overview" style={{ fontSize: 18, margin: "18px 0 6px" }}>Product overview</h2>
+          <p style={{ lineHeight: 1.65 }}>{content.overview}</p>
+        </section>
+
+        {p.description && <section aria-labelledby="product-description">
+          <h2 id="product-description" style={{ fontSize: 18, margin: "18px 0 6px" }}>Product description</h2>
+          <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{p.description}</p>
+        </section>}
+
+        {p.features && <section aria-labelledby="technical-features">
+          <h2 id="technical-features" style={{ fontSize: 18, margin: "18px 0 6px" }}>Technical features</h2>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>{p.features.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l.replace(/^[-•*]\s*/, "")}</li>)}</ul>
+        </section>}
+
         {p.specs_url && <p><a className="btn btn-ghost" href={p.specs_url} target="_blank" rel="noopener">📄 View technical specs ↗</a></p>}
+
+        <section aria-labelledby="specifications-compatibility">
+          <h2 id="specifications-compatibility" style={{ fontSize: 18, margin: "18px 0 6px" }}>Specifications and compatibility</h2>
+          <p style={{ lineHeight: 1.65 }}>{content.specificationStatus}</p>
+        </section>
+
+        <section aria-labelledby="before-you-order">
+          <h2 id="before-you-order" style={{ fontSize: 18, margin: "18px 0 6px" }}>Before you order</h2>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.65 }}>
+            {content.buyerChecklist.map((item, index) => <li key={index}>{item}</li>)}
+          </ul>
+          <p style={{ lineHeight: 1.65 }}>{content.orderingGuidance}</p>
+        </section>
+
         <ShareBar path={`/store/p/${p.id}`} title={p.name} price={peso(p.price)} />
       </div>
     </div>
