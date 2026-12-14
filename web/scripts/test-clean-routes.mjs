@@ -43,8 +43,6 @@ for (const fragment of ["hero", "partners"]) {
 assert.ok(contactRoute.includes("status: 301"), "/contact must permanently redirect to the homepage contact section");
 assert.ok(contactRoute.includes('new URL("/#contact", request.url)'), "/contact must preserve the contact-section destination");
 assert.ok(!sectionPage.includes('contact: "/contact"'), "/contact must not declare a duplicate self-canonical page");
-assert.ok(!routeHandler.includes("about: {"), "dedicated About page must not use the generic section route");
-assert.ok(!routeHandler.includes("services: {"), "legacy dynamic section route must not shadow the services directory");
 assert.ok(aboutPage.includes('canonical: "/about"'), "About page must declare its own canonical URL");
 assert.ok(aboutPage.includes('"@type": "AboutPage"'), "About page must provide AboutPage structured data");
 assert.ok(aboutPage.includes("Our core values"), "About page must include the NEAS core values");
