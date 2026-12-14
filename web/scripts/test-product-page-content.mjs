@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { buildProductPageContent } from "../lib/product-page-content.ts";
+import { buildProductMetaDescription, buildProductMetaTitle } from "../lib/product-metadata.ts";
 
 test("builds a product-specific overview and buying guidance from catalogue fields", () => {
   const content = buildProductPageContent({
@@ -78,8 +79,6 @@ test("shared product route renders the server-generated buyer content sections",
   assert.match(page, /Before you order/);
   assert.match(page, /orderingGuidance/);
 });
-
-import { buildProductMetaDescription, buildProductMetaTitle } from "../lib/product-metadata.ts";
 
 test("product metadata stays within search snippet length limits for long catalogue names", () => {
   const products = [
