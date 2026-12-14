@@ -14,7 +14,6 @@ export function getStaticSitemapEntries(origin: string, now: Date) {
     { url: `${origin}/store`, lastModified: now, priority: 0.9 },
     { url: `${origin}/store/harnesses`, lastModified: now, priority: 0.85 },
     { url: `${origin}/our-clients`, lastModified: now, priority: 0.8 },
-    { url: `${origin}/contact`, lastModified: now, priority: 0.8 },
     { url: `${origin}/locations/marilao-bulacan`, lastModified: now, priority: 0.9 },
     ...SERVICE_PAGES.map(p => ({
       url: `${origin}/services/${p.id}`,
