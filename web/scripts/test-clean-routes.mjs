@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const homepage = read("../site/home.html");
 const homepageRenderer = read("../lib/homepage.ts");
-const routeHandler = read("../app/[slug]/route.ts");
+const contactRoute = read("../app/contact/route.ts");
 const sitemap = read("../lib/sitemap-routes.ts");
 const aboutPage = read("../app/about/page.tsx");
 const servicesDirectory = read("../app/services/page.tsx");
@@ -40,11 +40,9 @@ for (const fragment of ["hero", "partners"]) {
   assert.ok(!homepageRenderer.includes(fragment + ':"/'), "#" + fragment + " must stay on the homepage, not redirect to a removed route");
 }
 
-assert.ok(routeHandler.includes("contact: {"), "Next.js route handler is missing /contact");
-for (const slug of ["home", "partners"]) {
-  assert.ok(!routeHandler.includes(slug + ": {"), "/" + slug + " is redirected and must not be served by the route handler");
-}
-assert.ok(sectionPage.includes('contact: "/contact"'), "/contact must declare itself canonical");
+assert.ok(contactRoute.includes("status: 301"), "/contact must permanently redirect to the homepage contact section");
+assert.ok(contactRoute.includes('new URL("/#contact", request.url)'), "/contact must preserve the contact-section destination");
+assert.ok(!sectionPage.includes('contact: "/contact"'), "/contact must not declare a duplicate self-canonical page");
 assert.ok(!routeHandler.includes("about: {"), "dedicated About page must not use the generic section route");
 assert.ok(!routeHandler.includes("services: {"), "legacy dynamic section route must not shadow the services directory");
 assert.ok(aboutPage.includes('canonical: "/about"'), "About page must declare its own canonical URL");
@@ -57,7 +55,7 @@ assert.ok(servicesDirectory.includes("SERVICE_PAGES"), "services directory must 
 for (const route of ["/", "/about", "/services", "/store", "/our-clients", "/privacy-policy"]) {
   assert.ok(sitemap.includes("${origin}" + route), "sitemap route helper is missing " + route);
 }
-assert.ok(sitemap.includes("${origin}/contact"), "self-canonical /contact must be in the sitemap");
+assert.ok(!sitemap.includes("${origin}/contact"), "redirected /contact must not be in the sitemap");
 for (const obsolete of ["/partners", "/home"]) {
   assert.ok(!sitemap.includes("`${origin}" + obsolete + "`"), "obsolete route remains in sitemap: " + obsolete);
 }
