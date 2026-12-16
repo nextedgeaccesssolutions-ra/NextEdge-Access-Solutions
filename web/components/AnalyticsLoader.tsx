@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 
-// Analytics scripts load on every route only after the visitor grants
-// analytics consent through the NEAS cookie preferences.
+// Rybbit remains gated by the NEAS analytics-consent preference.
+// Ahrefs Web Analytics is loaded independently based on the selected
+// cookieless-analytics configuration; confirm applicable privacy notices
+// and legal requirements before deploying this behavior in production.
 const SITE_ID = "35ba1640697f";
 const RYBBIT_SCRIPT_ID = "neas-rybbit";
 const RYBBIT_SCRIPT_SRC = `https://app.rybbit.io/api/script.js?siteId=${SITE_ID}`;
@@ -23,30 +25,33 @@ function analyticsAllowed(): boolean {
 
 export default function AnalyticsLoader() {
   useEffect(() => {
-    const inject = () => {
+    // Ahrefs is intentionally independent of the NEAS analytics-consent
+    // toggle under the selected cookieless-analytics configuration.
+    if (!document.getElementById(AHREFS_SCRIPT_ID)) {
+      const ahrefs = document.createElement("script");
+      ahrefs.id = AHREFS_SCRIPT_ID;
+      ahrefs.src = AHREFS_SCRIPT_SRC;
+      ahrefs.dataset.key = AHREFS_DATA_KEY;
+      ahrefs.async = true;
+      document.head.appendChild(ahrefs);
+    }
+  }, []);
+
+  useEffect(() => {
+    const injectRybbit = () => {
       if (!analyticsAllowed()) return;
+      if (document.getElementById(RYBBIT_SCRIPT_ID)) return;
 
-      if (!document.getElementById(RYBBIT_SCRIPT_ID)) {
-        const rybbit = document.createElement("script");
-        rybbit.id = RYBBIT_SCRIPT_ID;
-        rybbit.src = RYBBIT_SCRIPT_SRC;
-        rybbit.defer = true;
-        document.head.appendChild(rybbit);
-      }
-
-      if (!document.getElementById(AHREFS_SCRIPT_ID)) {
-        const ahrefs = document.createElement("script");
-        ahrefs.id = AHREFS_SCRIPT_ID;
-        ahrefs.src = AHREFS_SCRIPT_SRC;
-        ahrefs.dataset.key = AHREFS_DATA_KEY;
-        ahrefs.async = true;
-        document.head.appendChild(ahrefs);
-      }
+      const rybbit = document.createElement("script");
+      rybbit.id = RYBBIT_SCRIPT_ID;
+      rybbit.src = RYBBIT_SCRIPT_SRC;
+      rybbit.defer = true;
+      document.head.appendChild(rybbit);
     };
 
-    inject();
-    window.addEventListener("neas:consent-updated", inject);
-    return () => window.removeEventListener("neas:consent-updated", inject);
+    injectRybbit();
+    window.addEventListener("neas:consent-updated", injectRybbit);
+    return () => window.removeEventListener("neas:consent-updated", injectRybbit);
   }, []);
 
   return null;
