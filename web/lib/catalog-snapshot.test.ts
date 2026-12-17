@@ -11,6 +11,7 @@ describe("catalogue snapshot", () => {
       expect(p.name.length).toBeGreaterThan(0);
       expect(p.price).toBeGreaterThan(0);
       expect(p.active).toBe(true);
+      expect(p.code).not.toMatch(/\.0$/);
     }
   });
 
