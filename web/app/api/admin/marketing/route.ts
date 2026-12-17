@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { storeSql } from "@/lib/store-db";
 import { originOf } from "@/lib/reset";
 import { metaReady, linkedinReady } from "@/lib/social";
 import { publishPost } from "@/lib/publish";
@@ -40,8 +41,8 @@ async function loadState(u: MkUser) {
     sql`select * from mk_feeds where ${inWs(u.ws)} order by id`,
     u.tenant ? Promise.resolve([{ id: u.id, name: u.name, email: u.email, marketing_role: "admin" }]) : sql`select id, name, email, coalesce(marketing_role, 'admin') as marketing_role from users where role = 'admin' order by name`,
     getSetting<Brand>(brandKey(u.ws), u.tenant ? { ...DEFAULT_BRAND, voice: "", audience: "", services: "", hashtags: "", avoid: "", goal: 0 } : DEFAULT_BRAND),
-    u.tenant ? Promise.resolve([{ n: 0, total: 0 }]) : sql`select count(*)::int as n, coalesce(sum(total),0)::float as total from orders where created_at > now() - interval '30 days'`.catch(() => [{ n: 0, total: 0 }]),
-    u.tenant ? Promise.resolve([{ products: 0, customers: 0 }]) : sql`select (select count(*)::int from products where active) as products, (select count(*)::int from users where role='customer') as customers`,
+    u.tenant ? Promise.resolve([{ n: 0, total: 0 }]) : storeSql`select count(*)::int as n, coalesce(sum(total),0)::float as total from orders where created_at > now() - interval '30 days'`.catch(() => [{ n: 0, total: 0 }]),
+    u.tenant ? Promise.resolve([{ products: 0, customers: 0 }]) : storeSql`select (select count(*)::int from products where active) as products, (select count(*)::int from users where role='customer') as customers`,
   ]);
   return {
     me: u,

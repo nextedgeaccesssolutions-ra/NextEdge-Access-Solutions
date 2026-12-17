@@ -1,4 +1,5 @@
-import { sql, ensureProductColumns } from "@/lib/db";
+import { ensureProductColumns } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { requireAdmin } from "@/lib/admin";
 import { bad, ok } from "@/lib/http";
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

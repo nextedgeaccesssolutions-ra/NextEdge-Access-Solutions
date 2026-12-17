@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { sql, ensureProductColumns } from "./db";
+import { ensureProductColumns } from "./db";
+import { storeSql as sql } from "./store-db";
 
 export type SheetRow = { id: string; category: string; code: string; name: string; dealer: number; sell: number | null; image: string };
 

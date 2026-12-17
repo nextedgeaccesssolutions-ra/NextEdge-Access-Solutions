@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { readPhoto } from "@/lib/photo-store";
 
 const headers = (mime: string) => ({ "content-type": mime, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });

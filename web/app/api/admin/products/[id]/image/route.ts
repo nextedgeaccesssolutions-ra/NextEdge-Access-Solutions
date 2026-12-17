@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { sql } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { writePhoto } from "@/lib/photo-store";
 import { requireAdmin } from "@/lib/admin";
 import { bad, ok } from "@/lib/http";

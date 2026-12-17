@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/admin";
+import { storeSql } from "@/lib/store-db";
 import { bad, ok } from "@/lib/http";
 import { listProducts, sql } from "@/lib/db";
 import { ensureMarketplaceSchema, getMarketplaceRows } from "@/lib/marketplace";
@@ -23,7 +24,7 @@ export async function PATCH(req: Request) {
     const body = await req.json().catch(() => ({}));
     const id = String(body.productId || "").trim();
     if (!id || id.length > 160) return bad("A valid product ID is required.");
-    const [product] = await sql`select id, active from products where id = ${id}`;
+    const [product] = await storeSql`select id, active from products where id = ${id}`;
     if (!product) return bad("Product not found.", 404);
 
     if (body.action === "stock") {

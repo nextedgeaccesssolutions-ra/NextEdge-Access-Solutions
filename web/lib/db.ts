@@ -1,4 +1,5 @@
 import { neon, Pool } from "@neondatabase/serverless";
+import { seedStoreFromSnapshotIfEmpty, storeBackend, storeSql } from "./store-db";
 
 /**
  * Database access for the NEAS site, on the Neon serverless driver.
@@ -120,7 +121,7 @@ export type Product = { id: string; category: string; code: string; name: string
   brand: string };
 
 export async function getMarkup(): Promise<number> {
-  const rows = await sql`select value from settings where key = 'markup_percent'`;
+  const rows = await storeSql`select value from settings where key = 'markup_percent'`;
   const n = Number(rows[0]?.value);
   return Number.isFinite(n) && n >= 0 ? n : 20;
 }
@@ -136,7 +137,7 @@ export function sellPrice(dealer: number, override: number | null, markup: numbe
 // that Promise with a later request can leave subsequent requests permanently pending.
 let productColumnsReady = false;
 export async function ensureProductColumns(): Promise<void> {
-  if (productColumnsReady) return;
+  if (productColumnsReady || storeBackend() === "d1") return; // the D1 schema already has every column
   try {
     // One idempotent DDL round-trip avoids eight sequential database calls on
     // cold Worker isolates and prevents concurrent catalogue requests from
@@ -179,6 +180,7 @@ export async function listProducts(includeInactive = false): Promise<Product[]> 
 
 async function listProductsFromDatabase(includeInactive: boolean): Promise<Product[]> {
   await ensureProductColumns();
+  await seedStoreFromSnapshotIfEmpty();
   const markup = await getMarkup();
   const { getCategoryMarkup } = await import("./settings");
   const catMarkup = await getCategoryMarkup();
@@ -188,21 +190,21 @@ async function listProductsFromDatabase(includeInactive: boolean): Promise<Produ
   let rows;
   try {
     rows = includeInactive
-      ? await sql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url, name_sheet, code_sheet, category_sheet, name_override, code_override, category_override, dealer_price_sheet, dealer_override, brand from products order by active desc, sort`
-      : await sql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url, name_sheet, code_sheet, category_sheet, name_override, code_override, category_override, dealer_price_sheet, dealer_override, brand from products where active order by sort`;
+      ? await storeSql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url, name_sheet, code_sheet, category_sheet, name_override, code_override, category_override, dealer_price_sheet, dealer_override, brand from products order by active desc, sort`
+      : await storeSql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url, name_sheet, code_sheet, category_sheet, name_override, code_override, category_override, dealer_price_sheet, dealer_override, brand from products where active order by sort`;
   } catch (err) {
     // 42703 = undefined_column: the item-override migration has not been applied yet. Serve the real catalogue without overrides.
     if ((err as { code?: string }).code !== "42703") throw err;
     console.error("[db] products override columns missing — run `npm run migrate`. Falling back to legacy query.");
     rows = includeInactive
-      ? await sql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url from products order by active desc, sort`
-      : await sql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url from products where active order by sort`;
+      ? await storeSql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url from products order by active desc, sort`
+      : await storeSql`select id, category, code, name, dealer_price, price_override, active, sort, image_url, sheet_price, description, features, specs_url from products where active order by sort`;
   }
   return rows.map((r) => {
     const dealer = Number(r.dealer_price);
     const override = r.price_override == null ? null : Number(r.price_override);
     return { id: r.id, category: r.category, code: r.code, name: r.name,
       name_sheet: r.name_sheet ?? r.name, code_sheet: r.code_sheet ?? r.code, category_sheet: r.category_sheet ?? r.category,
-      name_override: r.name_override ?? null, code_override: r.code_override ?? null, category_override: r.category_override ?? null, dealer_price_sheet: r.dealer_price_sheet == null ? null : Number(r.dealer_price_sheet), dealer_override: r.dealer_override == null ? null : Number(r.dealer_override), dealer_price: dealer, price_override: override, active: r.active, image: r.image_url ?? "", description: r.description ?? "", features: r.features ?? "", specs_url: r.specs_url ?? "", brand: r.brand ?? "", price: useSheet && r.sheet_price != null && override == null ? Math.ceil(Number(r.sheet_price)) : sellPrice(dealer, override, catMarkup[r.category] ?? markup) };
+      name_override: r.name_override ?? null, code_override: r.code_override ?? null, category_override: r.category_override ?? null, dealer_price_sheet: r.dealer_price_sheet == null ? null : Number(r.dealer_price_sheet), dealer_override: r.dealer_override == null ? null : Number(r.dealer_override), dealer_price: dealer, price_override: override, active: Boolean(r.active), image: r.image_url ?? "", description: r.description ?? "", features: r.features ?? "", specs_url: r.specs_url ?? "", brand: r.brand ?? "", price: useSheet && r.sheet_price != null && override == null ? Math.ceil(Number(r.sheet_price)) : sellPrice(dealer, override, catMarkup[r.category] ?? markup) };
   });
 }

@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { storeSql } from "./store-db";
 import { loadConfig } from "./config";
 import { getSetting, DEFAULT_BUSINESS, type Business } from "./settings";
 
@@ -43,9 +44,9 @@ export async function sendMail(to: string, subject: string, html: string, kind: 
 }
 
 async function orderWithItems(id: number) {
-  const o = (await sql`select o.*, u.email as account_email, u.name as account_name from orders o join users u on u.id = o.user_id where o.id = ${id}`)[0];
+  const o = (await storeSql`select o.*, u.email as account_email, u.name as account_name from orders o join users u on u.id = o.user_id where o.id = ${id}`)[0];
   if (!o) return null;
-  const items = await sql`select name, code, quantity, unit_price from order_items where order_id = ${id}`;
+  const items = await storeSql`select name, code, quantity, unit_price from order_items where order_id = ${id}`;
   return { o, items };
 }
 const itemsTable = (items: { name: string; code: string; quantity: number; unit_price: string | number }[], total: number) =>

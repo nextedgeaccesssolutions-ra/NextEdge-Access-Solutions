@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { requireAdmin } from "@/lib/admin";
 import { bad, ok } from "@/lib/http";
 import { notifyOrderStatus } from "@/lib/notify";

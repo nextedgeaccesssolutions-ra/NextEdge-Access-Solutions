@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
-import { sql, listProducts, getMarkup } from "@/lib/db";
+import { listProducts, getMarkup } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import AdminClient from "./AdminClient";
 import SettingsPanel from "./SettingsPanel";
 import HeroCarouselManager from "./HeroCarouselManager";

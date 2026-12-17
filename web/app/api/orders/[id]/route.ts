@@ -1,5 +1,5 @@
 import { getUser } from "@/lib/auth";
-import { sql } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { bad, ok } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
