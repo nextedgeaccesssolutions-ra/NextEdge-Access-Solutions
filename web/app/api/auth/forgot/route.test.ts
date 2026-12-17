@@ -42,12 +42,12 @@ describe("forgot password", () => {
     expect(sent).toEqual([{ to: "owner@example.ph", link: "https://example.test/reset?u=1000000" }]);
   });
 
-  it("creates nothing for an email that is not on the allowlist, with the same answer", async () => {
-    const res = await call("stranger@example.ph");
+  it("sets up a customer who registered before the move, with the same answer", async () => {
+    const res = await call("customer@example.ph");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
-    expect(users.size).toBe(0);
-    expect(sent).toEqual([]);
+    expect(users.get("customer@example.ph")).toEqual({ id: 1_000_000, role: "customer" });
+    expect(sent).toHaveLength(1);
   });
 
   it("creates nothing while accounts are still on Postgres", async () => {

@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       : await bcrypt.compare(password, DUMMY_HASH);
 
     if (!u || !u.password_hash || !valid) {
-      return bad("Incorrect email or password. If you registered with Google or Facebook, use that sign-in method.", 401);
+      return bad("Incorrect email or password. If you had an account before 18 December 2026, use Forgot password to set a new password. If you registered with Google or Facebook, use that sign-in method.", 401);
     }
     if (b.portal === "admin" && u.role !== "admin") {
       return bad("This account does not have admin access.", 403);
