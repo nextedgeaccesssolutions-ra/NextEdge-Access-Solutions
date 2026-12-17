@@ -5,7 +5,10 @@ rows = list(ws.iter_rows(values_only=True))
 hdr = [str(h or "").strip() for h in rows[0]]
 ix = {h: i for i, h in enumerate(hdr)}
 out, seen, synced = [], set(), set()
-def s(v): return "" if v is None else str(v).strip()
+def s(v):
+    if v is None: return ""
+    if isinstance(v, float) and v.is_integer(): v = int(v)  # numeric item codes, e.g. 148100.0 -> 148100
+    return str(v).strip()
 def n(v):
     try: return float(str(v).replace(",", ""))
     except Exception: return None
