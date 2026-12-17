@@ -33,7 +33,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-PH">
-      <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" /></head>
+      <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+        {/* Ahrefs Web Analytics — cookieless, no persistent identifiers; loaded unconditionally so Ahrefs's installation check and aggregate traffic data work for all visitors. Rybbit (which may set identifiers) remains consent-gated in AnalyticsLoader. */}
+        <script async src="https://analytics.ahrefs.com/analytics.js" data-key="5BqXp4p/pdzrKFpF0uWl0w" />
+      </head>
       <body>
         <Header />
         <main>{children}</main>

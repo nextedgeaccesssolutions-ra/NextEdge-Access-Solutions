@@ -2,16 +2,14 @@
 
 import { useEffect } from "react";
 
-// Rybbit remains gated by the NEAS analytics-consent preference.
-// Ahrefs Web Analytics is loaded independently based on the selected
-// cookieless-analytics configuration; confirm applicable privacy notices
-// and legal requirements before deploying this behavior in production.
+// Rybbit loads on every route only after the visitor grants analytics consent
+// through the NEAS cookie preferences. Ahrefs Web Analytics is cookieless and
+// is loaded unconditionally from app/layout.tsx (outside this component), so
+// it is intentionally not injected here. Confirm the site's privacy notices
+// cover Ahrefs Web Analytics before relying on this in production.
 const SITE_ID = "35ba1640697f";
 const RYBBIT_SCRIPT_ID = "neas-rybbit";
 const RYBBIT_SCRIPT_SRC = `https://app.rybbit.io/api/script.js?siteId=${SITE_ID}`;
-const AHREFS_SCRIPT_ID = "neas-ahrefs-analytics";
-const AHREFS_SCRIPT_SRC = "https://analytics.ahrefs.com/analytics.js";
-const AHREFS_DATA_KEY = "5BqXp4p/pdzrKFpF0uWl0w";
 const CONSENT_KEY = "neas_cookie_consent_v1";
 
 function analyticsAllowed(): boolean {
@@ -24,19 +22,6 @@ function analyticsAllowed(): boolean {
 }
 
 export default function AnalyticsLoader() {
-  useEffect(() => {
-    // Ahrefs is intentionally independent of the NEAS analytics-consent
-    // toggle under the selected cookieless-analytics configuration.
-    if (!document.getElementById(AHREFS_SCRIPT_ID)) {
-      const ahrefs = document.createElement("script");
-      ahrefs.id = AHREFS_SCRIPT_ID;
-      ahrefs.src = AHREFS_SCRIPT_SRC;
-      ahrefs.dataset.key = AHREFS_DATA_KEY;
-      ahrefs.async = true;
-      document.head.appendChild(ahrefs);
-    }
-  }, []);
-
   useEffect(() => {
     const injectRybbit = () => {
       if (!analyticsAllowed()) return;
