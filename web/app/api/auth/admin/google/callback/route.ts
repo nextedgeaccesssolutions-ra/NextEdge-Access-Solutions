@@ -7,6 +7,7 @@ import { hasStrongSessionSecret } from "@/lib/session-key";
 import { publicOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { loadConfig } from "@/lib/config";
+import { adminAllowlist } from "@/lib/admin-allowlist";
 
 const COOKIE = "neas_admin_google_oauth";
 const GOOGLE_KEYS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
   // token exchange (invalid_client) and the ID-token audience check.
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
-  const allowlist = new Set((process.env.ADMIN_GOOGLE_EMAILS || "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+  const allowlist = adminAllowlist();
   if (!clientId || !clientSecret || allowlist.size === 0) {
     logMissingConfig("callback", clientId, clientSecret, allowlist.size);
     return fail(req, "unavailable");

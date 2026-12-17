@@ -23,5 +23,6 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
       <div className="sso-or"><span>or use your existing login</span></div>
     </div>
     <AuthForm portal="admin" next="/admin" />
+    <p className="muted" style={{ maxWidth: 440, margin: "12px auto 0", textAlign: "center", fontSize: 14 }}>First time signing in since the move to the new sign-in system? Use <a href="/forgot-password">Forgot password</a> with your admin email to set a password, or use Continue with Google.</p>
   </div>;
 }
