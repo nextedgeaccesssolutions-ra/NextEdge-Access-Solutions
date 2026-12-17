@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { storeSql } from "@/lib/store-db";
 import { getUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { BANK } from "@/lib/http";
@@ -21,8 +22,8 @@ export default async function Account() {
   let orders: Row[] = [];
   let items: Row[] = [];
   try {
-    orders = [...await sql`select id, reference, status, total, created_at from orders where user_id = ${user.id} order by created_at desc`];
-    items = orders.length ? [...await sql`select order_id, name, quantity, unit_price from order_items where order_id in ${sql(orders.map((o) => o.id))}`] : [];
+    orders = [...await storeSql`select id, reference, status, total, created_at from orders where user_id = ${user.id} order by created_at desc`];
+    items = orders.length ? [...await storeSql`select order_id, name, quantity, unit_price from order_items where order_id in ${sql(orders.map((o) => o.id))}`] : [];
   } catch {
     ordersAvailable = false;
   }

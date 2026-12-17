@@ -34,7 +34,8 @@ let testD1: D1Like | null = null;
 /** Tests only: use this database instead of the Cloudflare binding. */
 export function setD1ForTests(db: D1Like | null) { testD1 = db; }
 
-async function d1(): Promise<D1Like> {
+/** The Cloudflare D1 database bound as ACCOUNTS_DB (also holds the store tables, see lib/store-db.ts). */
+export async function d1(): Promise<D1Like> {
   if (testD1) return testD1;
   const { getCloudflareContext } = await import("@opennextjs/cloudflare");
   const { env } = await getCloudflareContext({ async: true });

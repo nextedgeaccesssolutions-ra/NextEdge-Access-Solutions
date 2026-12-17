@@ -1,5 +1,5 @@
 import { decryptConfigObject, encryptConfigBlob } from "./config-crypto";
-import { sql } from "./db";
+import { storeSql as sql } from "./store-db";
 
 /** API keys and integration settings that admins manage in the Marketing Command Center (Settings & Logs).
  *  A value saved by an admin overrides the hosting environment; clearing it falls back to the environment.

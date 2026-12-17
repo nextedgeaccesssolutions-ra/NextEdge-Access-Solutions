@@ -1,4 +1,4 @@
-import { sql } from "./db";
+import { storeSql as sql } from "./store-db";
 import { normalizeLegacySeoSettings } from "./seo-normalization";
 
 export type Seo = {

@@ -1,6 +1,6 @@
 import { applyRows, csvUrl, rowsFromCsv } from "./sheet";
 import { getSetting, setSetting } from "./settings";
-import { sql } from "./db";
+import { storeSql as sql } from "./store-db";
 
 export type SheetCfg = {
   url: string;

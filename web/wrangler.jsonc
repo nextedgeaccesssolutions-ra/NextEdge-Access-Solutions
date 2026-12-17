@@ -15,5 +15,7 @@
   "r2_buckets": [{ "binding": "PRODUCT_PHOTOS", "bucket_name": "neas-product-photos" }],
   // Customer and staff accounts on Cloudflare (lib/accounts.ts), used because ACCOUNTS_STORE is "d1".
   // Remove ACCOUNTS_STORE from "vars" to send log in and sign up back to Postgres.
+  // The same database holds the store tables (d1/accounts/0002_store.sql, lib/store-db.ts), used once
+  // "STORE_DATA": "d1" is added to "vars"; without it products, settings and orders stay on Postgres.
   "d1_databases": [{ "binding": "ACCOUNTS_DB", "database_name": "neas-accounts", "database_id": "e5c72f16-f22b-44e1-8f67-1056e4073665", "migrations_dir": "d1/accounts" }]
 }

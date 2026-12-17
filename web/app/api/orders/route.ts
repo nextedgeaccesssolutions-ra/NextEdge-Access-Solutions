@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { sql, listProducts } from "@/lib/db";
+import { listProducts } from "@/lib/db";
+import { storeSql as sql } from "@/lib/store-db";
 import { getUser } from "@/lib/auth";
 import { bad, ok, str, BANK } from "@/lib/http";
 import { notifyNewOrder } from "@/lib/notify";
@@ -94,6 +95,10 @@ export async function POST(req: Request) {
       values (${reference}, ${user.id}, ${total}, ${name}, ${phone}, ${email}, ${address}, ${paymentMethod}, ${safeSlipName}, ${slip.type}, ${slipData}, ${notes}) returning id, reference, total, status`;
     for (const line of lines) await tx`insert into order_items (order_id, product_id, name, code, unit_price, quantity) values (${o.id}, ${line.id}, ${line.name}, ${line.code}, ${line.price}, ${line.qty})`;
     return o;
+  }).catch(async (err) => {
+    // D1 has no rollback: drop a half-written order (no-op on Postgres, which rolled back).
+    await sql`delete from orders where reference = ${reference}`.catch(() => {});
+    throw err;
   });
   await notifyNewOrder(order.id).catch(() => {});
   return ok({ order, bank: BANK });
