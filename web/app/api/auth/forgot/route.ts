@@ -11,11 +11,15 @@ export async function POST(req: Request) {
   const email = str(b.email, 320)?.toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("Enter a valid email address.");
   let u = await idRoleByEmail(email);
-  // Accounts moved to Cloudflare D1 empty. An allowlisted admin with no record yet
-  // gets a passwordless admin account here; the reset link only reaches their own
-  // inbox, so this grants nothing until they open it and set a password.
-  if (!u && accountStore() === "d1" && isAllowlistedAdmin(email)) {
-    try { u = await createUser({ email, name: "NEAS Admin", role: "admin" }); }
+  // Accounts moved to Cloudflare D1 empty, so people who registered before the move
+  // have no record yet. Forgot password creates a passwordless account for them
+  // (admin for an email on ADMIN_GOOGLE_EMAILS, customer otherwise) and sends the
+  // link. The link only reaches that inbox, so nothing is granted until its owner
+  // opens it and sets a password. Their old account, copied later, keeps this one.
+  if (!u && accountStore() === "d1") {
+    const admin = isAllowlistedAdmin(email);
+    const name = admin ? "NEAS Admin" : email.split("@")[0].slice(0, 160);
+    try { u = await createUser({ email, name, role: admin ? "admin" : "customer" }); }
     catch { u = await idRoleByEmail(email); } // created by a parallel request
   }
   if (u) { const link = await createResetLink(u.id, originOf(req)); await sendResetEmail(email, link); }
