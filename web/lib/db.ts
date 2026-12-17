@@ -159,7 +159,25 @@ export async function ensureProductColumns(): Promise<void> {
   }
 }
 
+/**
+ * Products for the site. Public reads (active products only) fall back to the last
+ * catalogue snapshot (lib/catalog-snapshot.ts) when the database can't be reached, so the
+ * store and product pages keep working. Admin reads (includeInactive) never fall back, so
+ * nothing edits or writes back a snapshot by mistake.
+ */
 export async function listProducts(includeInactive = false): Promise<Product[]> {
+  try {
+    return await listProductsFromDatabase(includeInactive);
+  } catch (err) {
+    if (includeInactive) throw err;
+    const e = err as { name?: string; code?: string };
+    console.error("[db] products unavailable; serving the catalogue snapshot", { errorName: e?.name || "UnknownError", errorCode: e?.code || "NO_CODE" });
+    const { catalogSnapshot } = await import("./catalog-snapshot");
+    return catalogSnapshot();
+  }
+}
+
+async function listProductsFromDatabase(includeInactive: boolean): Promise<Product[]> {
   await ensureProductColumns();
   const markup = await getMarkup();
   const { getCategoryMarkup } = await import("./settings");

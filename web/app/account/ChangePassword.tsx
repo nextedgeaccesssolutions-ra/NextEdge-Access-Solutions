@@ -13,7 +13,7 @@ export default function ChangePassword() {
   return <div className="card" style={{ maxWidth: 520 }}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}><h3 style={{ margin: 0 }}>Password</h3><button type="button" className="btn btn-ghost" onClick={() => setOpen(!open)}>{open ? "Close" : "Change password"}</button></div>
     {open && <form onSubmit={submit} style={{ display: "grid", gap: 10, marginTop: 12 }}>
-      <label className="field">Current password<input name="current" type="password" autoComplete="current-password" /></label>
+      <label className="field">Current password <span className="muted" style={{ fontSize: 13 }}>(leave blank if you sign in with Google and have never set one)</span><input name="current" type="password" autoComplete="current-password" /></label>
       <label className="field">New password<input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
       <label className="field">Repeat new password<input name="password2" type="password" required minLength={8} autoComplete="new-password" /></label>
       <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save new password"}</button>

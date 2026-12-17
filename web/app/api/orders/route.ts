@@ -63,7 +63,8 @@ export async function POST(req: Request) {
 
   let products;
   try {
-    products = await listProducts();
+    // Database products only (never the catalogue snapshot): an order needs live prices and stock.
+    products = (await listProducts(true)).filter((p) => p.active);
   } catch {
     return bad("Ordering is temporarily unavailable. Please try again later.", 503);
   }
