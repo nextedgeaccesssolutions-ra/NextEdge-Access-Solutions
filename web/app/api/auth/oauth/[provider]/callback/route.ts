@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { createUser, idRoleByEmail, idRoleByProvider, linkProvider } from "@/lib/accounts";
 import { createSession } from "@/lib/auth";
 import { hasStrongSessionSecret } from "@/lib/session-key";
 import { loadConfig } from "@/lib/config";
@@ -27,19 +27,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ provider
   let who;
   try { who = await fetchIdentity(req, provider, code); } catch (e) { return fail((e as Error).message); }
 
-  const col = provider === "google" ? sql`google_id` : sql`facebook_id`;
-  let user = (await sql`select id, role from users where ${col} = ${who.providerId}`)[0];
+  let user = await idRoleByProvider(provider, who.providerId);
   if (!user) {
-    const byEmail = (await sql`select id, role from users where email = ${who.email}`)[0];
+    const byEmail = await idRoleByEmail(who.email);
     if (byEmail) {
       // Never auto-link a social login to an admin, and only trust Google (which we require to be
       // email-verified) for linking to an existing customer. Facebook does not guarantee a verified email.
       if (byEmail.role === "admin") return fail("This email belongs to a staff account. Please use the admin login.");
       if (provider !== "google") return fail("An account with this email already exists. Log in with your email and password.");
-      await sql`update users set ${col} = ${who.providerId} where id = ${byEmail.id}`;
+      await linkProvider(byEmail.id, provider, who.providerId);
       user = byEmail;
     } else {
-      user = (await sql`insert into users (email, name, role, ${col}) values (${who.email}, ${who.name.slice(0, 160)}, 'customer', ${who.providerId}) returning id, role`)[0];
+      user = await createUser({ email: who.email, name: who.name.slice(0, 160), role: "customer", provider: { name: provider, id: who.providerId } });
     }
   }
   if (user.role === "admin") return fail("Staff accounts must use the admin login.");

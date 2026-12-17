@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { sql } from "@/lib/db";
+import { accountStore, createUser, idRoleByEmail } from "@/lib/accounts";
 import { createSession } from "@/lib/auth";
 import { hasStrongSessionSecret } from "@/lib/session-key";
 import { publicOrigin } from "@/lib/origin";
@@ -108,7 +108,14 @@ export async function GET(req: Request) {
     return fail(req, "denied");
   }
 
-  const user = (await sql`select id, role from users where lower(email) = ${email} limit 1`)[0];
+  let user = await idRoleByEmail(email, true);
+  // On the Cloudflare account store, which starts empty, an allowlisted Google
+  // admin (verified email, in ADMIN_GOOGLE_EMAILS) gets a staff account on first
+  // sign-in. An existing customer account with that email is never promoted.
+  if (!user && accountStore() === "d1") {
+    user = await createUser({ email, name: "NEAS Admin", role: "admin" });
+    console.warn(`[admin-google:callback] created admin account for allowlisted ${email} in the Cloudflare account store`);
+  }
   if (!user || user.role !== "admin") {
     console.warn(`[admin-google:callback] ${email} has no admin user record (role: ${user?.role ?? "none"})`);
     return fail(req, "denied");
