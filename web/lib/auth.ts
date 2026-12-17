@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import { sql } from "./db";
+import { accountStore, userById } from "./accounts";
 import { loadConfig } from "./config";
 import { signingKey, verifyKeys } from "./session-key";
 
@@ -8,7 +8,8 @@ const COOKIE = "neas_session";
 export type SessionUser = { id: number; email: string; name: string; phone: string | null; role: "customer" | "admin" };
 
 export async function createSession(userId: number) {
-  const token = await new SignJWT({ uid: userId }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(signingKey());
+  const claims = accountStore() === "d1" ? { uid: userId, st: "d1" } : { uid: userId };
+  const token = await new SignJWT(claims).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(signingKey());
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
 
@@ -33,6 +34,9 @@ export async function getUser(): Promise<SessionUser | null> {
   for (const key of keys) {
     try {
       const { payload } = await jwtVerify(token, key);
+      // A session is only valid for the account store that issued it (lib/accounts.ts).
+      const issuedBy = payload.st === "d1" ? "d1" : "pg";
+      if (issuedBy !== accountStore()) break;
       uid = Number(payload.uid);
       break;
     } catch {
@@ -41,6 +45,5 @@ export async function getUser(): Promise<SessionUser | null> {
   }
 
   if (uid === null || !Number.isSafeInteger(uid)) return null;
-  const rows = await sql`select id, email, name, phone, role from users where id = ${uid}`;
-  return (rows[0] as unknown as SessionUser) ?? null;
+  return (await userById(uid)) as SessionUser | null;
 }

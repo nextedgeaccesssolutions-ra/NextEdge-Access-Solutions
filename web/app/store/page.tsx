@@ -6,6 +6,7 @@ import StoreClient from "./StoreClient";
 import StorePromoBanner from "./StorePromoBanner";
 import { findShopeeListing, shopeeItemUrl } from "@/lib/shopee-listings";
 import catalog from "../../scripts/catalog.json";
+import { fallbackPhoto } from "@/lib/photo-manifest";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Rope Access & Height Safety Equipment", description: "Shop Skylotec, Singing Rock and Trestec height-safety and rope-access equipment from NEAS. Request availability and delivery across the Philippines.", alternates: { canonical: "https://www.nextedge-access-solutions.com/store" } };
@@ -22,7 +23,7 @@ export default async function Store() {
       price_override: null,
       active: true,
       price: Math.ceil((Number(p.dealer) * 1.2) / 5) * 5,
-      image: "",
+      image: fallbackPhoto(p.name, p.code),
       description: "",
       features: "",
       specs_url: "",

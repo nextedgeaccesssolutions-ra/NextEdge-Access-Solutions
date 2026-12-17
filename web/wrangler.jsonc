@@ -8,7 +8,12 @@
   // Keep dashboard-managed variables and secrets (DATABASE_URL, GOOGLE_*, SESSION_SECRET).
   "keep_vars": true,
   // Marks the live site for lib/is-production.ts (enables scheduled jobs and live publishing).
-  "vars": { "NEAS_ENV": "production" },
+  "vars": { "NEAS_ENV": "production", "ACCOUNTS_STORE": "d1" },
   "observability": { "enabled": true },
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Product photos (lib/photo-store.ts). Read first by /api/img/<id>, so photos survive a database outage.
+  "r2_buckets": [{ "binding": "PRODUCT_PHOTOS", "bucket_name": "neas-product-photos" }],
+  // Customer and staff accounts on Cloudflare (lib/accounts.ts), used because ACCOUNTS_STORE is "d1".
+  // Remove ACCOUNTS_STORE from "vars" to send log in and sign up back to Postgres.
+  "d1_databases": [{ "binding": "ACCOUNTS_DB", "database_name": "neas-accounts", "database_id": "e5c72f16-f22b-44e1-8f67-1056e4073665", "migrations_dir": "d1/accounts" }]
 }
