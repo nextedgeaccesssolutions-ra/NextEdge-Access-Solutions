@@ -19,6 +19,12 @@ vi.mock("@/lib/reset", () => ({
   sendResetEmail: async (to: string, link: string) => { sent.push({ to, link }); },
 }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimitRequest: () => null }));
+// The repo-root test gate has no next/server, so answer with plain Responses.
+vi.mock("@/lib/http", () => ({
+  ok: (data: unknown = { ok: true }) => Response.json(data),
+  bad: (message: string, status = 400) => Response.json({ error: message }, { status }),
+  str: (v: unknown, max: number) => (typeof v === "string" && v.trim().length && v.trim().length <= max ? v.trim() : null),
+}));
 
 const { POST } = await import("./route");
 const call = (email: string) => POST(new Request("https://example.test/api/auth/forgot", { method: "POST", body: JSON.stringify({ email }) }));
