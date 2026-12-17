@@ -1,5 +1,5 @@
 import bcrypt from "@/lib/bcrypt";
-import { sql } from "@/lib/db";
+import { loginRowByEmail } from "@/lib/accounts";
 import { createSession } from "@/lib/auth";
 import { hasStrongSessionSecret } from "@/lib/session-key";
 import { bad, ok, str } from "@/lib/http";
@@ -24,8 +24,7 @@ export async function POST(req: Request) {
 
     if (!email || !password) return bad("Enter your email and password.");
 
-    const rows = await sql`select id, password_hash, role from users where email = ${email}`;
-    const u = rows[0];
+    const u = await loginRowByEmail(email);
     const valid = u?.password_hash
       ? await bcrypt.compare(password, u.password_hash)
       : await bcrypt.compare(password, DUMMY_HASH);
