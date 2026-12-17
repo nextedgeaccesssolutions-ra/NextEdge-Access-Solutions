@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "@/lib/db";
+import { writePhoto } from "@/lib/photo-store";
 import { requireAdmin } from "@/lib/admin";
 import { bad, ok } from "@/lib/http";
 
@@ -18,7 +19,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!TYPES.includes(f.type)) return bad("Photo must be JPG, PNG, WebP or GIF.");
     if (f.size > 3 * 1024 * 1024) return bad("Photo must be 3 MB or smaller.");
     const key = randomBytes(8).toString("hex");
-    await sql`insert into product_images (id, mime, data) values (${key}, ${f.type}, ${Buffer.from(await f.arrayBuffer())})`;
+    const bytes = Buffer.from(await f.arrayBuffer());
+    await writePhoto(key, f.type, bytes);
+    await sql`insert into product_images (id, mime, data) values (${key}, ${f.type}, ${bytes})`;
     url = `/api/img/${key}`;
   } else {
     const b = await req.json().catch(() => ({}));

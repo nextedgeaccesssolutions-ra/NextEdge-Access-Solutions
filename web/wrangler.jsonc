@@ -10,5 +10,7 @@
   // Marks the live site for lib/is-production.ts (enables scheduled jobs and live publishing).
   "vars": { "NEAS_ENV": "production" },
   "observability": { "enabled": true },
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Product photos (lib/photo-store.ts). Read first by /api/img/<id>, so photos survive a database outage.
+  "r2_buckets": [{ "binding": "PRODUCT_PHOTOS", "bucket_name": "neas-product-photos" }]
 }
