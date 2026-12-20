@@ -80,6 +80,40 @@ export const appRouter = router({
           throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "We could not save your request right now. Please try again later." });
         }
       }),
+    aiChat: publicProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string().trim().min(1).max(1200),
+        })).min(1).max(8),
+      }))
+      .mutation(async ({ input }) => {
+        const totalChars = input.messages.reduce((sum, message) => sum + message.content.length, 0);
+        if (totalChars > 5000 || input.messages[input.messages.length - 1]?.role !== "user") {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Please shorten your message and try again." });
+        }
+        try {
+          const response = await invokeLLM({
+            model: "gpt-5-mini",
+            maxTokens: 500,
+            messages: [
+              {
+                role: "system",
+                content: `You are the public NEAS Service Assistant for NextEdge Access Solutions (NEAS), a Philippines-based access, inspection, renewable-energy, industrial-services, training and PPE provider.
+Use only these approved facts: NEAS publicly presents rope access; residential and commercial building maintenance; façade work, leak detection and resealing; construction and industrial access support; confined-space access; telecom tower services; met mast tower services; wind-energy support; PPE and work-at-height equipment; and training and consultancy for work at height, rescue and safety. The company website offers a project enquiry form and a separate store/booking experience at https://neas-store-booking.vercel.app/#quote. Public contact: info@nextedge-access-solutions.com and +63 991 426 5886; office location: Marilao, Bulacan, Philippines.
+Help visitors identify the relevant service and gather project-enquiry details: project location, asset/site type, service scope, quantities or asset count, target dates, access constraints, and available drawings/photos/documents. Ask only the next most useful question. When the visitor is ready, direct them to https://neas-store-booking.vercel.app/#quote or the website's project enquiry form. Do not claim that you have submitted an enquiry.
+Never invent certifications, memberships, clients, project references, prices, stock, service availability, response times, guarantees, technical specifications, or regulatory compliance. Do not give operational rope-access instructions, rescue procedures, rigging designs, anchor ratings, engineering calculations, PPE selection approvals, or safety-critical determinations. For safety, inspection, engineering, certification, or equipment-suitability questions, explain that a competent NEAS professional must review the actual site and manufacturer documentation. Do not represent AI output as engineering or HSE approval. Be professional, concise, and commercially helpful. If information is not in the approved facts, say it needs confirmation by NEAS.`
+              },
+              ...input.messages,
+            ],
+          });
+          const answer = response.choices[0]?.message?.content;
+          if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty assistant response");
+          return { answer: answer.trim() };
+        } catch {
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "The NEAS assistant is temporarily unavailable. Please use the project enquiry form or contact NEAS directly." });
+        }
+      }),
   }),
   cms: router({
     pages: protectedProcedure.query(() => listPages()),
