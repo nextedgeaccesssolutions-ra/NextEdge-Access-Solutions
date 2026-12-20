@@ -15,6 +15,7 @@ import { trpc } from "@/lib/trpc";
 import { homepageSeo } from "@/data/homeSeo";
 import { SiteNotification } from "@/components/SiteNotification";
 import { quoteNotificationCopy } from "@/components/siteNotificationCopy";
+import { PublicServiceAssistant } from "@/components/PublicServiceAssistant";
 
 const STORE_URL = "https://neas-store-booking.vercel.app/#quote";
 function trackLeadEvent(eventName: string, formName: string) {
@@ -1112,6 +1113,7 @@ export default function Home() {
       >
         <ShoppingBag size={18} /> Request a Quote <ArrowUpRight size={16} />
       </a>
+      <PublicServiceAssistant />
     </div>
   );
 }
