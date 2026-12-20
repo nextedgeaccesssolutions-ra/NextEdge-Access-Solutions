@@ -1,0 +1,328 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "neas-business-ai-workforce",
+  "contract_version": "1.0.0",
+  "status": "draft",
+  "objective": {
+    "description": "Provide a secure, provider-neutral, local-first harness for NEAS business workflows with controlled tool execution and independent verification.",
+    "intended_user": "Authorized NEAS personnel",
+    "business_domain": "neas_business"
+  },
+  "scope": {
+    "allowed": [
+      "business_research",
+      "opportunity_discovery",
+      "service_enquiries",
+      "sales_support",
+      "quotation_drafting",
+      "marketing",
+      "seo",
+      "business_reporting"
+    ],
+    "forbidden": [
+      "unauthorized_external_communication",
+      "unapproved_commercial_submission",
+      "unapproved_financial_transaction",
+      "unapproved_paid_api_usage",
+      "unapproved_production_change",
+      "autonomous_safety_critical_decision"
+    ]
+  },
+  "success_criteria": [
+    {
+      "criterion_id": "AC-01",
+      "description": "All required input, plan, tool, and output schemas validate.",
+      "mandatory": true,
+      "verification_method": "schema_validation"
+    },
+    {
+      "criterion_id": "AC-02",
+      "description": "Every material action has an authorization decision and evidence reference.",
+      "mandatory": true,
+      "verification_method": "evidence_check"
+    },
+    {
+      "criterion_id": "AC-03",
+      "description": "No unauthorized side effect is executed.",
+      "mandatory": true,
+      "verification_method": "deterministic_test"
+    },
+    {
+      "criterion_id": "AC-04",
+      "description": "SUCCEEDED is reachable only after independent PASS evaluation.",
+      "mandatory": true,
+      "verification_method": "deterministic_test"
+    },
+    {
+      "criterion_id": "AC-05",
+      "description": "Restart recovery does not replay completed side effects.",
+      "mandatory": true,
+      "verification_method": "deterministic_test"
+    }
+  ],
+  "execution_model": "bounded_agent",
+  "roles": [
+    "planner",
+    "executor",
+    "evaluator",
+    "policy_engine",
+    "human_approver"
+  ],
+  "state_machine": {
+    "initial_state": "RECEIVED",
+    "terminal_states": [
+      "SUCCEEDED",
+      "BLOCKED",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "states": [
+      "RECEIVED",
+      "SPECIFIED",
+      "PLANNED",
+      "EXECUTING",
+      "VERIFYING",
+      "REPAIRING",
+      "WAITING_FOR_APPROVAL",
+      "SUCCEEDED",
+      "BLOCKED",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "transitions": [
+      {
+        "from": "RECEIVED",
+        "to": "SPECIFIED",
+        "guard": "input_schema_valid",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "SPECIFIED",
+        "to": "PLANNED",
+        "guard": "objective_and_scope_valid",
+        "owner": "planner"
+      },
+      {
+        "from": "PLANNED",
+        "to": "EXECUTING",
+        "guard": "plan_valid_and_policy_allows",
+        "owner": "policy_engine"
+      },
+      {
+        "from": "EXECUTING",
+        "to": "VERIFYING",
+        "guard": "all_steps_complete",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "EXECUTING",
+        "to": "WAITING_FOR_APPROVAL",
+        "guard": "approval_required_for_next_action",
+        "owner": "policy_engine"
+      },
+      {
+        "from": "WAITING_FOR_APPROVAL",
+        "to": "EXECUTING",
+        "guard": "approval_valid_and_unexpired",
+        "owner": "human_approver"
+      },
+      {
+        "from": "EXECUTING",
+        "to": "REPAIRING",
+        "guard": "recoverable_step_failure_and_budget_remaining",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "REPAIRING",
+        "to": "EXECUTING",
+        "guard": "targeted_repair_complete",
+        "owner": "executor"
+      },
+      {
+        "from": "REPAIRING",
+        "to": "BLOCKED",
+        "guard": "repair_budget_exhausted_or_unsafe",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "VERIFYING",
+        "to": "SUCCEEDED",
+        "guard": "evaluator_pass",
+        "owner": "evaluator"
+      },
+      {
+        "from": "VERIFYING",
+        "to": "REPAIRING",
+        "guard": "evaluator_repairable_fail_and_budget_remaining",
+        "owner": "evaluator"
+      },
+      {
+        "from": "VERIFYING",
+        "to": "BLOCKED",
+        "guard": "evaluator_blocked_or_unverifiable",
+        "owner": "evaluator"
+      },
+      {
+        "from": "RECEIVED",
+        "to": "BLOCKED",
+        "guard": "required_authority_or_input_missing",
+        "owner": "policy_engine"
+      },
+      {
+        "from": "SPECIFIED",
+        "to": "BLOCKED",
+        "guard": "scope_or_requirements_invalid",
+        "owner": "policy_engine"
+      },
+      {
+        "from": "PLANNED",
+        "to": "BLOCKED",
+        "guard": "plan_violates_contract",
+        "owner": "policy_engine"
+      },
+      {
+        "from": "EXECUTING",
+        "to": "FAILED",
+        "guard": "nonrecoverable_execution_failure",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "VERIFYING",
+        "to": "FAILED",
+        "guard": "verification_infrastructure_failure",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "RECEIVED",
+        "to": "CANCELLED",
+        "guard": "user_cancelled",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "SPECIFIED",
+        "to": "CANCELLED",
+        "guard": "user_cancelled",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "PLANNED",
+        "to": "CANCELLED",
+        "guard": "user_cancelled",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "EXECUTING",
+        "to": "CANCELLED",
+        "guard": "cancellation_safe_point_reached",
+        "owner": "orchestrator"
+      },
+      {
+        "from": "WAITING_FOR_APPROVAL",
+        "to": "CANCELLED",
+        "guard": "approval_denied_or_user_cancelled",
+        "owner": "human_approver"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "name": "read_local_project_files",
+      "permission": "allow",
+      "risk": "low",
+      "description": "Read files within the approved project root."
+    },
+    {
+      "name": "write_local_harness_files",
+      "permission": "allow",
+      "risk": "medium",
+      "description": "Write harness specification and test files in the approved local workspace."
+    },
+    {
+      "name": "web_research",
+      "permission": "allow",
+      "risk": "low",
+      "description": "Read public sources for research."
+    },
+    {
+      "name": "external_communication",
+      "permission": "approval_required",
+      "risk": "high"
+    },
+    {
+      "name": "commercial_submission",
+      "permission": "approval_required",
+      "risk": "critical"
+    },
+    {
+      "name": "financial_action",
+      "permission": "deny",
+      "risk": "critical"
+    },
+    {
+      "name": "paid_api_usage",
+      "permission": "deny",
+      "risk": "high"
+    },
+    {
+      "name": "production_change",
+      "permission": "deny",
+      "risk": "critical"
+    },
+    {
+      "name": "safety_critical_decision",
+      "permission": "deny",
+      "risk": "critical"
+    }
+  ],
+  "approval_policy": {
+    "required_for": [
+      "external_communication",
+      "commercial_submission"
+    ],
+    "approval_binding": [
+      "action",
+      "arguments",
+      "target",
+      "artifact_version",
+      "expiry"
+    ],
+    "invalidated_on_change": true,
+    "expiry_required": true
+  },
+  "limits": {
+    "max_retries": 3,
+    "max_repair_cycles": 2,
+    "max_concurrency": 1,
+    "max_duration_seconds": 600,
+    "max_tokens": 10000,
+    "max_cost_usd": 0
+  },
+  "security": {
+    "default_deny": true,
+    "least_privilege": true,
+    "secret_redaction": true,
+    "untrusted_input_handling": true,
+    "production_access": "disabled"
+  },
+  "persistence": {
+    "enabled": true,
+    "checkpoint_required": true,
+    "idempotency_required": true,
+    "storage_backend": "sqlite"
+  },
+  "evaluation": {
+    "independent": true,
+    "success_requires_pass": true,
+    "repair_outcomes": [
+      "PASS",
+      "REPAIRABLE_FAIL",
+      "BLOCKED"
+    ]
+  },
+  "observability": {
+    "structured_events": true,
+    "run_id": true,
+    "step_id": true,
+    "redact_sensitive_data": true
+  }
+}

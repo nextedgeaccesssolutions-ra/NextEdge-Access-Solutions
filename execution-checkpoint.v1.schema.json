@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neas.example/schemas/executioncheckpoint-1.0.0.json",
+  "title": "ExecutionCheckpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "checkpoint_id",
+    "task_id",
+    "current_state",
+    "completed_steps",
+    "pending_actions",
+    "attempt_count",
+    "repair_count",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "plan_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "current_state": {
+      "enum": [
+        "RECEIVED",
+        "SPECIFIED",
+        "PLANNED",
+        "EXECUTING",
+        "VERIFYING",
+        "REPAIRING",
+        "WAITING_FOR_APPROVAL",
+        "SUCCEEDED",
+        "BLOCKED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "pending_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action_fingerprint",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action_fingerprint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "PREPARED",
+              "IN_PROGRESS",
+              "COMMITTED",
+              "UNKNOWN"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "approval_references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "attempt_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "repair_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_error": {
+      "type": "string"
+    }
+  }
+}

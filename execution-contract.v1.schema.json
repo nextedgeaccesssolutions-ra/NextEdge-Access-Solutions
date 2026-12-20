@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neas.example/schemas/execution-contract-1.0.0.json",
+  "title": "NEAS AI Execution Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_id",
+    "contract_version",
+    "status",
+    "objective",
+    "scope",
+    "success_criteria",
+    "execution_model",
+    "roles",
+    "state_machine",
+    "capabilities",
+    "approval_policy",
+    "limits",
+    "security",
+    "persistence",
+    "evaluation",
+    "observability"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved",
+        "suspended",
+        "retired"
+      ]
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "intended_user",
+        "business_domain"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intended_user": {
+          "type": "string",
+          "minLength": 1
+        },
+        "business_domain": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "forbidden"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "success_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterion_id",
+          "description",
+          "mandatory",
+          "verification_method"
+        ],
+        "properties": {
+          "criterion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "verification_method": {
+            "enum": [
+              "deterministic_test",
+              "schema_validation",
+              "evidence_check",
+              "human_review",
+              "independent_evaluation"
+            ]
+          }
+        }
+      }
+    },
+    "execution_model": {
+      "enum": [
+        "deterministic_workflow",
+        "bounded_agent",
+        "human_in_the_loop",
+        "durable_workflow"
+      ]
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "planner",
+          "executor",
+          "evaluator",
+          "policy_engine",
+          "human_approver"
+        ]
+      }
+    },
+    "state_machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_state",
+        "terminal_states",
+        "states",
+        "transitions"
+      ],
+      "properties": {
+        "initial_state": {
+          "const": "RECEIVED"
+        },
+        "terminal_states": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "SUCCEEDED",
+              "BLOCKED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "minItems": 1
+        },
+        "states": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "RECEIVED",
+              "SPECIFIED",
+              "PLANNED",
+              "EXECUTING",
+              "VERIFYING",
+              "REPAIRING",
+              "WAITING_FOR_APPROVAL",
+              "SUCCEEDED",
+              "BLOCKED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "guard",
+              "owner"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guard": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "enum": [
+                  "orchestrator",
+                  "planner",
+                  "executor",
+                  "evaluator",
+                  "policy_engine",
+                  "human_approver"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "permission",
+          "risk"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "permission": {
+            "enum": [
+              "allow",
+              "approval_required",
+              "deny"
+            ]
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "approval_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_for",
+        "approval_binding",
+        "invalidated_on_change",
+        "expiry_required"
+      ],
+      "properties": {
+        "required_for": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "approval_binding": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "action",
+              "arguments",
+              "target",
+              "artifact_version",
+              "expiry"
+            ]
+          },
+          "minItems": 5,
+          "uniqueItems": true
+        },
+        "invalidated_on_change": {
+          "const": true
+        },
+        "expiry_required": {
+          "const": true
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_retries",
+        "max_repair_cycles",
+        "max_concurrency",
+        "max_duration_seconds",
+        "max_tokens",
+        "max_cost_usd"
+      ],
+      "properties": {
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "max_repair_cycles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_deny",
+        "least_privilege",
+        "secret_redaction",
+        "untrusted_input_handling",
+        "production_access"
+      ],
+      "properties": {
+        "default_deny": {
+          "const": true
+        },
+        "least_privilege": {
+          "const": true
+        },
+        "secret_redaction": {
+          "const": true
+        },
+        "untrusted_input_handling": {
+          "const": true
+        },
+        "production_access": {
+          "enum": [
+            "disabled",
+            "explicitly_authorized"
+          ]
+        }
+      }
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "checkpoint_required",
+        "idempotency_required",
+        "storage_backend"
+      ],
+      "properties": {
+        "enabled": {
+          "const": true
+        },
+        "checkpoint_required": {
+          "const": true
+        },
+        "idempotency_required": {
+          "const": true
+        },
+        "storage_backend": {
+          "enum": [
+            "atomic_files",
+            "sqlite",
+            "other"
+          ]
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent",
+        "success_requires_pass",
+        "repair_outcomes"
+      ],
+      "properties": {
+        "independent": {
+          "const": true
+        },
+        "success_requires_pass": {
+          "const": true
+        },
+        "repair_outcomes": {
+          "const": [
+            "PASS",
+            "REPAIRABLE_FAIL",
+            "BLOCKED"
+          ]
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structured_events",
+        "run_id",
+        "step_id",
+        "redact_sensitive_data"
+      ],
+      "properties": {
+        "structured_events": {
+          "const": true
+        },
+        "run_id": {
+          "const": true
+        },
+        "step_id": {
+          "const": true
+        },
+        "redact_sensitive_data": {
+          "const": true
+        }
+      }
+    }
+  }
+}
