@@ -24,6 +24,12 @@ const publicContactRateLimit = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
 });
+const publicAIChatRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 8,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
 const storeRequestRateLimit = rateLimit({
   windowMs: 60_000,
   limit: 5,
@@ -52,6 +58,7 @@ export function createApp() {
   registerOAuthRoutes(app);
 
   app.use("/api/trpc/publicSite.submitContact", publicContactRateLimit);
+  app.use("/api/trpc/publicSite.aiChat", publicAIChatRateLimit);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
