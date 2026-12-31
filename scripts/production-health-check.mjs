@@ -132,6 +132,10 @@ if (store && store.ok) {
 }
 
 const failures = results.filter(item => !item.ok);
+const monitorBlocked = failures.some(item =>
+  /origin health is UNVERIFIED/i.test(item.error || "")
+);
+const verdict = monitorBlocked ? "blocked" : failures.length ? "fail" : "pass";
 const summary = failures.length
   ? failures.map(item => item.path + ": " + item.error).join("; ")
   : "All " + results.length + " production checks passed";
@@ -143,7 +147,7 @@ if (process.env.GITHUB_OUTPUT) {
   );
   appendFileSync(
     process.env.GITHUB_OUTPUT,
-    "verdict=" + (failures.length ? "fail" : "pass") + "\n"
+    "verdict=" + verdict + "\n"
   );
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
@@ -152,7 +156,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     "## NEAS production health\n\n- Target: " +
       baseUrl.origin +
       "\n- Result: " +
-      (failures.length ? "FAILED" : "HEALTHY") +
+      (verdict === "blocked" ? "MONITORING BLOCKED — ORIGIN UNVERIFIED" : failures.length ? "FAILED" : "HEALTHY") +
       "\n- " +
       summary +
       "\n"
@@ -160,7 +164,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 }
 console.log(
   "\nNEAS production health: " +
-    (failures.length ? "FAILED" : "HEALTHY") +
+    (verdict === "blocked" ? "MONITORING BLOCKED — ORIGIN UNVERIFIED" : failures.length ? "FAILED" : "HEALTHY") +
     " — " +
     summary
 );

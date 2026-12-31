@@ -127,9 +127,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUMMARY: ${{ steps.probe.outputs.summary || 'Probe failed before writing a summary.' }}
+          VERDICT: ${{ steps.probe.outputs.verdict || 'fail' }}
         run: |
-          TITLE="[auto-watch] NEAS production health failures"
-          BODY="Automated NEAS production health check failed at $(date -u +%FT%TZ). Evidence: ${SUMMARY}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Review the failing endpoint and repair through a tested pull request."
+          if [ "${VERDICT}" = "blocked" ]; then
+            TITLE="[auto-watch] NEAS production monitor access blocked"
+            ACTION="Restore authenticated monitoring access through a narrowly scoped Cloudflare Access service-token policy. Do not bypass WAF or disable security."
+          else
+            TITLE="[auto-watch] NEAS production health failures"
+            ACTION="Investigate the failing endpoint and repair through a tested pull request."
+          fi
+          BODY="Automated NEAS production monitor result: ${VERDICT} at $(date -u +%FT%TZ). Origin availability is unverified when monitoring access is blocked. Evidence: ${SUMMARY}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. ${ACTION}"
           EXISTING=$(gh issue list --state open --search "${TITLE} in:title" --json number --jq '.[0].number' || true)
           if [ -n "${EXISTING}" ]; then
             gh issue comment "${EXISTING}" --body "${BODY}"
@@ -140,5 +147,9 @@ jobs:
       - name: Mark the health run failed after reporting the incident
         if: steps.probe.outcome == 'failure'
         run: |
-          echo "Production health checks failed. See the incident issue and step summary."
+          if [ "${{ steps.probe.outputs.verdict }}" = "blocked" ]; then
+            echo "Monitoring access is blocked; origin health is UNVERIFIED. See the access-blocked watch issue and step summary."
+          else
+            echo "Production health checks failed. See the incident issue and step summary."
+          fi
           exit 1
