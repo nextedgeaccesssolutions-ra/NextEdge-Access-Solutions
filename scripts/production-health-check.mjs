@@ -4,17 +4,11 @@ const baseUrl = new URL(
   process.env.NEAS_BASE_URL || "https://www.nextedge-access-solutions.com"
 );
 const timeoutMs = 15_000;
-// Cloudflare Bot Fight challenges non-browser clients from datacenter IPs
-// (GitHub-hosted runners included): this monitor gets HTTP 403
-// "Just a moment..." even when the site is healthy (#356). A browser-like UA
-// does not help (Node fetch is fingerprinted), so the monitor identifies
-// itself with a stable UA and Cloudflare must skip Bot Fight/WAF for that UA:
-//   Security rules > Custom rules > Skip >
-//     http.user_agent contains "NEAS-Free-Production-Health"
-// Until that rule exists, classify Cloudflare challenges explicitly so they
-// are not mistaken for an origin outage.
-const userAgent =
-  process.env.NEAS_HEALTH_USER_AGENT || "NEAS-Free-Production-Health/1.0";
+// GitHub-hosted runners can receive Cloudflare Bot Fight challenges even
+// while the public site is healthy. A User-Agent-based WAF exception is not
+// an authentication control and must not be used. Treat a challenge as an
+// access/monitoring failure: origin availability remains unverified.
+const userAgent = "NEAS-Production-Health-Monitor/1.1";
 const maxAttempts = 3;
 const checks = [
   { path: "/", contains: "NextEdge Access Solutions" },
@@ -56,7 +50,7 @@ async function request(path) {
             /just a moment/i.test(body.slice(0, 2000)));
         throw new Error(
           challenged
-            ? "HTTP 403 blocked by Cloudflare bot challenge - add a WAF skip rule for /api/health (or this monitor) in Cloudflare"
+            ? "Cloudflare bot challenge blocked this monitor (HTTP 403); origin health is UNVERIFIED, not confirmed down. Configure a narrowly scoped authenticated monitoring path; do not bypass WAF by User-Agent."
             : "HTTP " + response.status
         );
       }
