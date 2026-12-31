@@ -57,3 +57,9 @@ test("production health probe reports a machine-readable result to GitHub Action
   assert.match(workflow, /node scripts\/production-health-check\.mjs/);
   assert.match(workflow, /steps\.probe\.outcome == 'failure'/);
 });
+
+test("Cloudflare challenges are reported as monitor access failures, not confirmed origin outages", () => {
+  assert.match(probe, /origin health is UNVERIFIED, not confirmed down/);
+  assert.match(probe, /do not bypass WAF by User-Agent/);
+  assert.doesNotMatch(probe, /http\.user_agent contains/);
+});
