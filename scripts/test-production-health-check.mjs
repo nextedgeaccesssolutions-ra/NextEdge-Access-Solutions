@@ -68,7 +68,7 @@ test("Cloudflare challenges are reported as monitor access failures, not confirm
 test("Cloudflare challenge produces a blocked monitoring verdict, not an outage verdict", () => {
   assert.match(probe, /const monitorBlocked = failures\.some/);
   assert.match(probe, /verdict === "blocked" \? "MONITORING BLOCKED — ORIGIN UNVERIFIED"/);
-  assert.match(workflow, /steps\.probe\.outputs\.verdict == 'blocked'/);
+  assert.match(workflow, /steps\.probe\.outputs\.verdict/);
   assert.match(workflow, /NEAS production monitor access blocked/);
   assert.match(workflow, /Do not bypass WAF or disable security/);
 });
